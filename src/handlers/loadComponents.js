@@ -1,22 +1,15 @@
-const fs = require("node:fs");
 const path = require("node:path");
+const { getJavaScriptFiles } = require("./loadCommands");
 
 function loadComponents(client) {
   const componentsPath = path.join(__dirname, "..", "components");
   client.components = new Map();
 
-  if (!fs.existsSync(componentsPath)) {
-    console.log("[Components] No component directory found yet.");
-    return;
-  }
-
-  const files = fs.readdirSync(componentsPath, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".js"));
-
-  for (const file of files) {
-    const component = require(path.join(componentsPath, file.name));
+  const files = getJavaScriptFiles(componentsPath);
+  for (const filePath of files) {
+    const component = require(filePath);
     if ((!component.customId && !component.customIdPrefix) || typeof component.execute !== "function") {
-      console.warn("[Components] Skipped invalid file: " + file.name);
+      console.warn("[Components] Skipped invalid file: " + path.relative(componentsPath, filePath));
       continue;
     }
 
