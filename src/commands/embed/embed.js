@@ -98,11 +98,11 @@ module.exports = {
             .addStringOption((option) =>
               option.setName("value").setDescription("Nội dung trường.").setMaxLength(1024).setRequired(true)
             )
-            .addBooleanOption((option) =>
-              option.setName("inline").setDescription("Hiển thị trường cùng hàng với trường khác?").setRequired(false)
-            )
             .addStringOption((option) =>
               option.setName("embed").setDescription("Tên mẫu Embed cần chỉnh.").setMaxLength(20).setRequired(true)
+            )
+            .addBooleanOption((option) =>
+              option.setName("inline").setDescription("Hiển thị trường cùng hàng với trường khác?").setRequired(false)
             )
         )
         .addSubcommand((subcommand) =>
