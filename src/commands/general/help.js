@@ -3,6 +3,8 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 module.exports = {
   visibility: "public",
   dmEnabled: true,
+  userInstallEnabled: true,
+  privateChannelEnabled: true,
   data: new SlashCommandBuilder()
     .setName("help")
     .setDescription("Xem danh sách lệnh công khai của Yuki."),

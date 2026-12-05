@@ -12,6 +12,7 @@ const { getJavaScriptFiles } = require("./src/handlers/loadCommands");
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.CLIENT_ID;
 const guildId = process.env.GUILD_ID;
+const enableUserInstall = process.env.YUKI_ENABLE_USER_INSTALL === "true";
 
 if (!token || !clientId || !guildId) {
   console.error("[Deploy] DISCORD_TOKEN, CLIENT_ID and GUILD_ID are required.");
@@ -20,8 +21,11 @@ if (!token || !clientId || !guildId) {
 
 const commandsPath = path.join(__dirname, "src", "commands");
 const commandFiles = getJavaScriptFiles(commandsPath);
+const globalCommands = [];
+const privateGuildCommands = [];
+const allNames = new Set();
 
-const commands = commandFiles.map((filePath) => {
+for (const filePath of commandFiles) {
   const command = require(filePath);
 
   if (!command.data || typeof command.data.toJSON !== "function" || typeof command.execute !== "function") {
@@ -35,39 +39,66 @@ const commands = commandFiles.map((filePath) => {
     throw new Error("Command must explicitly declare public or private visibility: " + payload.name);
   }
 
-  payload.integration_types = [ApplicationIntegrationType.GuildInstall];
-  payload.contexts = command.dmEnabled
-    ? [InteractionContextType.Guild, InteractionContextType.BotDM]
-    : [InteractionContextType.Guild];
+  if (allNames.has(payload.name)) {
+    throw new Error("Duplicate command name found in command files: " + payload.name);
+  }
+  allNames.add(payload.name);
 
-  if (visibility === "private") {
-    // Discord hides permission-0 commands from ordinary members.
-    // Administrators can still see them; OWNER_ID is enforced by the interaction handler.
-    payload.default_member_permissions = "0";
-  } else {
+  if (visibility === "public") {
+    const integrations = [ApplicationIntegrationType.GuildInstall];
+    if (enableUserInstall && command.userInstallEnabled === true) {
+      integrations.push(ApplicationIntegrationType.UserInstall);
+    }
+
+    const contexts = [InteractionContextType.Guild];
+    if (command.dmEnabled === true) {
+      contexts.push(InteractionContextType.BotDM);
+    }
+    if (
+      enableUserInstall
+      && command.userInstallEnabled === true
+      && command.privateChannelEnabled === true
+    ) {
+      contexts.push(InteractionContextType.PrivateChannel);
+    }
+
+    payload.integration_types = integrations;
+    payload.contexts = contexts;
     delete payload.default_member_permissions;
+    globalCommands.push(payload);
+    continue;
   }
 
-  return payload;
-});
-
-const names = commands.map((command) => command.name);
-if (new Set(names).size !== names.length) {
-  throw new Error("Duplicate slash command names found.");
+  // Private commands exist only in the configured server.
+  // Permission 0 hides them from ordinary members; OWNER_ID is enforced at runtime.
+  payload.default_member_permissions = "0";
+  delete payload.integration_types;
+  delete payload.contexts;
+  privateGuildCommands.push(payload);
 }
 
 const rest = new REST({ version: "10" }).setToken(token);
 
 (async () => {
   try {
-    console.log("[Deploy] Preparing " + commands.length + " command(s)...");
-    await rest.put(Routes.applicationCommands(clientId), { body: commands });
-    console.log("[Deploy] Global commands registered successfully.");
+    console.log(
+      "[Deploy] Registering " + globalCommands.length + " public global command(s)..."
+    );
+    await rest.put(Routes.applicationCommands(clientId), { body: globalCommands });
+    console.log("[Deploy] Public global commands registered; stale private global commands removed.");
 
-    // Guild-scoped copies update immediately in the primary server.
-    // Global copies remain available in every server where Yuki is installed.
-    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: commands });
-    console.log("[Deploy] Primary guild commands registered successfully.");
+    console.log(
+      "[Deploy] Registering " + privateGuildCommands.length + " private command(s) in primary guild..."
+    );
+    await rest.put(
+      Routes.applicationGuildCommands(clientId, guildId),
+      { body: privateGuildCommands }
+    );
+    console.log("[Deploy] Private guild commands registered; stale public guild duplicates removed.");
+
+    console.log(
+      "[Deploy] Complete. User Install " + (enableUserInstall ? "enabled in code." : "is disabled in code.")
+    );
   } catch (error) {
     console.error("[Deploy] Failed to register commands:", error);
     process.exitCode = 1;
