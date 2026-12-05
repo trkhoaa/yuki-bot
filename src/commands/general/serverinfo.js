@@ -18,6 +18,7 @@ module.exports = {
     const textChannelTypes = new Set([
       ChannelType.GuildText,
       ChannelType.GuildAnnouncement,
+      ChannelType.GuildForum,
       ChannelType.PublicThread,
       ChannelType.PrivateThread,
       ChannelType.AnnouncementThread
@@ -48,7 +49,7 @@ module.exports = {
         { name: "Thành viên", value: guild.memberCount.toLocaleString("vi-VN"), inline: true },
         { name: "Số kênh văn bản", value: String(channels.length), inline: true },
         {
-          name: "Tin nhắn ghi nhận từ khi Yuki khởi động",
+          name: "Tin nhắn của thành viên ghi nhận từ khi Yuki khởi động",
           value: channelList,
           inline: false
         }
@@ -58,7 +59,7 @@ module.exports = {
     if (bannerUrl) embed.setImage(bannerUrl);
 
     embed.setFooter({
-      text: "Lưu ý: Discord không cung cấp tổng số tin nhắn lịch sử của từng kênh qua API. Số liệu trên chỉ đếm tin nhắn Yuki quan sát được từ lần khởi động hiện tại."
+      text: "Số tin nhắn chỉ tính tin nhắn thành viên gửi từ lần khởi động hiện tại. Discord API không cung cấp tổng số tin nhắn lịch sử của từng kênh."
     });
 
     await interaction.editReply({ embeds: [embed] });
