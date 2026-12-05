@@ -1,27 +1,57 @@
-const { Events, MessageFlags } = require("discord.js");
+const { Events } = require("discord.js");
+const { checkInteractionAccess } = require("../utils/accessControl");
 
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction, client) {
-    if (!interaction.isChatInputCommand()) return;
-    const command = client.commands.get(interaction.commandName);
+    const isCommand = interaction.isChatInputCommand()
+      || interaction.isUserContextMenuCommand()
+      || interaction.isMessageContextMenuCommand();
 
-    if (!command) {
-      await interaction.reply({
-        content: "Lệnh này hiện chưa được tải.",
-        flags: MessageFlags.Ephemeral
-      });
+    if (isCommand) {
+      const command = client.commands.get(interaction.commandName);
+      if (!command) {
+        await interaction.reply({ content: "Lệnh này hiện chưa được tải.", ephemeral: true });
+        return;
+      }
+
+      if (!await checkInteractionAccess(interaction, command)) return;
+
+      try {
+        await command.execute(interaction, client);
+      } catch (error) {
+        console.error("[Interaction] Error in " + interaction.commandName + ":", error);
+        const response = {
+          content: "Đã xảy ra lỗi khi thực hiện lệnh. Vui lòng thử lại sau.",
+          ephemeral: true
+        };
+        if (interaction.replied || interaction.deferred) {
+          await interaction.followUp(response).catch(() => {});
+        } else {
+          await interaction.reply(response).catch(() => {});
+        }
+      }
       return;
     }
 
+    const isComponent = interaction.isButton()
+      || interaction.isAnySelectMenu()
+      || interaction.isModalSubmit();
+
+    if (!isComponent) return;
+
+    const component = [...(client.components || new Map()).values()]
+      .find((handler) => handler.customId === interaction.customId
+        || (handler.customIdPrefix && interaction.customId.startsWith(handler.customIdPrefix)));
+
+    if (!component) return;
+    if (!await checkInteractionAccess(interaction, component)) return;
+
     try {
-      await command.execute(interaction, client);
+      await component.execute(interaction, client);
     } catch (error) {
-      console.error("Error in /" + interaction.commandName + ":", error);
-      const response = {
-        content: "Đã xảy ra lỗi khi thực hiện lệnh. Vui lòng thử lại sau.",
-        flags: MessageFlags.Ephemeral
-      };
+      console.error("[Components] Error handling " + interaction.customId + ":", error);
+      const response = { content: "Đã xảy ra lỗi khi xử lý thao tác.", ephemeral: true };
       if (interaction.replied || interaction.deferred) {
         await interaction.followUp(response).catch(() => {});
       } else {
