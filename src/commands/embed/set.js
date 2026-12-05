@@ -34,7 +34,7 @@ function addMessageSubcommand(group, kind) {
       .addStringOption((option) =>
         option
           .setName("message")
-          .setDescription("Dùng {user}, {username}, {server}, {memberCount}, {embed:name}.")
+          .setDescription("Dùng {user_name}, {server_name}, {date}, {time}, {embed:name}.")
           .setMaxLength(2000)
           .setRequired(true)
       );
@@ -93,12 +93,12 @@ module.exports = {
     .addSubcommandGroup((group) => buildGreetingGroup(group, "leave")),
   async execute(interaction) {
     if (!interaction.inGuild()) {
-      await interaction.reply({ content: "Lệnh này chỉ dùng trong server.", ephemeral: true });
+      await interaction.reply({ content: "Lệnh này chỉ sử dụng được trong server Discord.", ephemeral: true });
       return;
     }
     if (!canManageGuild(interaction)) {
       await interaction.reply({
-        content: "Bạn cần quyền Manage Server để thay đổi cấu hình Greet / Leave.",
+        content: "Bạn cần quyền Quản lý máy chủ để thay đổi cấu hình Greet / Leave.",
         ephemeral: true
       });
       return;
@@ -129,7 +129,7 @@ module.exports = {
           return;
         }
         await interaction.reply({
-          content: "Không tìm thấy Embed Template " + validation.missing.join(", ")
+          content: "Không tìm thấy mẫu Embed " + validation.missing.join(", ")
             + ". Hãy dùng /embed list để kiểm tra tên. Cấu hình cũ được giữ nguyên.",
           ephemeral: true
         });
