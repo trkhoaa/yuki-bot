@@ -17,11 +17,12 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor(0x829A86)
       .setTitle("Thông tin thành viên")
-      .setThumbnail(user.displayAvatarURL({ size: 256 }))
+      .setThumbnail(user.displayAvatarURL({ size: 512 }))
       .addFields(
-        { name: "Tên", value: user.globalName || user.username, inline: true },
+        { name: "Tên hiển thị", value: user.globalName || user.username, inline: true },
         { name: "Username", value: "@" + user.username, inline: true },
-        { name: "Ngày tham gia Discord", value: "<t:" + Math.floor(user.createdTimestamp / 1000) + ":F>", inline: false }
+        { name: "User ID", value: user.id, inline: false },
+        { name: "Ngày tạo tài khoản Discord", value: "<t:" + Math.floor(user.createdTimestamp / 1000) + ":F>", inline: false }
       );
 
     if (member) {
@@ -38,9 +39,19 @@ module.exports = {
         .sort((a, b) => b.position - a.position)
         .map((role) => role.toString());
 
+      const roleText = roles.length
+        ? roles.join(", ").slice(0, 1000) + (roles.join(", ").length > 1000 ? "…" : "")
+        : "Không có role riêng";
+
       embed.addFields({
-        name: "Role",
-        value: roles.length ? roles.join(", ").slice(0, 1024) : "Không có role",
+        name: "Roles (" + roles.length + ")",
+        value: roleText,
+        inline: false
+      });
+    } else {
+      embed.addFields({
+        name: "Trạng thái trong server",
+        value: "Không tìm thấy thành viên này trong server.",
         inline: false
       });
     }

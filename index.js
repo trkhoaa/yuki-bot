@@ -18,11 +18,13 @@ if (!process.env.OWNER_ID || !process.env.GUILD_ID) {
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMembers
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildMessages
   ]
 });
 
 client.commands = new Collection();
+client.messageCountsSinceStartup = new Map();
 
 try {
   loadCommands(client);
