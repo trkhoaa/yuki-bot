@@ -98,6 +98,7 @@ try {
   assert.ok(payload.embeds[0].data.timestamp);
   assert.ok(renderer.replacePlaceholders("{server_name}|{user_nick}|{date}|{time}|{datetime}", guild, member, "greet", now).includes("Yuki Test"));
   assert.equal(renderer.replacePlaceholders("{server_membercount_ordinal}", guild, member, "greet", now), "thứ 3");
+  assert.equal(renderer.replacePlaceholders("{memberCount}", guild, member, "greet", now), "3");
 
   greetingStore.setGreetingConfig(guildId, "greet", {
     channelId: "channel-test",

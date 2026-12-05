@@ -61,6 +61,7 @@ function getPlaceholderValues(guild, member, now = new Date()) {
     time,
     datetime: formatDate(now),
     newline: "\n",
+    membercount: memberCount.toLocaleString("vi-VN"),
     memberCount: memberCount.toLocaleString("vi-VN")
   };
 
