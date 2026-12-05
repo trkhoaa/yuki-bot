@@ -9,7 +9,7 @@ const {
 } = require("discord.js");
 const { getEmbed, updateEmbed } = require("../utils/embedStore");
 const { buildEmbed, safeHttpUrl } = require("../utils/embedRenderer");
-const { buildEmbedEditorComponents } = require("../utils/embedEditorUi");
+const { buildEmbedEditorComponents, appendSavedStatus } = require("../utils/embedEditorUi");
 
 function canEdit(interaction, createdBy) {
   return interaction.user.id === createdBy
@@ -59,8 +59,7 @@ function buildModal(action, context, template) {
       makeInput("title", "Tiêu đề", template.title, TextInputStyle.Short, 256, "Tên tiêu đề của Embed"),
       makeInput("description", "Nội dung", template.description, TextInputStyle.Paragraph, 4000, "Nội dung chính của Embed"),
       makeInput("color", "Màu HEX", "#" + Number(template.color).toString(16).padStart(6, "0"), TextInputStyle.Short, 7, "Ví dụ: #829A86"),
-      makeInput("url", "Đường dẫn tiêu đề", template.url, TextInputStyle.Short, 400, "Để trống nếu không cần liên kết"),
-      makeInput("timestamp", "Dấu thời gian (true/false)", String(template.timestamp === true), TextInputStyle.Short, 5, "true hoặc false")
+      makeInput("url", "Đường dẫn tiêu đề", template.url, TextInputStyle.Short, 400, "Để trống nếu không cần liên kết")
     );
   } else if (action === "author") {
     modal.addComponents(
@@ -71,7 +70,8 @@ function buildModal(action, context, template) {
   } else if (action === "footer") {
     modal.addComponents(
       makeInput("footerText", "Nội dung chân trang", template.footer?.text, TextInputStyle.Short, 2048, "Nội dung ở cuối Embed"),
-      makeInput("footerIcon", "Đường dẫn biểu tượng chân trang", template.footer?.iconUrl, TextInputStyle.Short, 400, "URL ảnh hoặc {server_icon}")
+      makeInput("footerIcon", "Đường dẫn biểu tượng chân trang", template.footer?.iconUrl, TextInputStyle.Short, 400, "URL ảnh hoặc {server_icon}"),
+      makeInput("timestamp", "Hiển thị thời gian (true/false)", String(template.timestamp === true), TextInputStyle.Short, 5, "true hoặc false")
     );
   } else if (action === "images") {
     modal.addComponents(
@@ -196,8 +196,10 @@ module.exports = {
     }
 
     const preview = buildEmbed(updated, interaction.guild, interaction.member, "greet");
+    const updatedContent = appendSavedStatus(interaction.message?.content, updated.name);
+
     await interaction.update({
-      content: "Đã lưu thay đổi cho Embed " + updated.name + ".",
+      content: updatedContent,
       embeds: [preview],
       components: buildEmbedEditorComponents(context.guildId, context.userId, context.name)
     });

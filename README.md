@@ -38,7 +38,7 @@ Every command declares visibility as public or private.
 
 ## Embed Template commands
 
-- /embed create: Create an Embed Template and open the preview editor.
+- /embed create: Create an Embed Template and open the preview editor.\n- /list command: List public commands and, for the bot owner, private commands.\n- /list pld: List all supported placeholders.
 - /embed list: List saved Embed Templates.
 - /embed show: Show an ephemeral preview of a saved Embed.
 - /embed test: Send a saved Embed into the current channel.
@@ -50,7 +50,7 @@ Every command declares visibility as public or private.
 
 The editor keeps exactly four buttons: one full-width basic-information button, then Author, Footer and Images in a second row. Discord determines button sizing; the first row contains one button and the second row contains three equal-width buttons.
 
-Basic information includes title, description, HEX color, title URL and a true/false timestamp setting. Author, Footer, Thumbnail and Image have their own modal forms.
+Basic information includes title, description, HEX color and title URL. Timestamp is configured in the Footer modal and is rendered in Discord's embed footer area. Author, Footer, Thumbnail and Image have their own modal forms.
 
 Discord supports up to 25 fields per embed. The API also limits total text length and the individual title, description, field, author and footer sizes. The bot validates the final Embed through discord.js before sending.
 
@@ -119,3 +119,4 @@ These files live on FadeHost's persistent data volume and survive redeploys. The
 - scripts/: Syntax and behavioral checks.
 
 Run npm run check before deployment.
+\n\n## Command and placeholder index\n\nUse `/list command` to view the Public and Private command groups. The Private group is fully shown only to the bot owner. Use `/list pld` to view the supported placeholder catalog.\n

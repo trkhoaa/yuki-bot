@@ -10,7 +10,7 @@ try {
   const embedStore = require("../src/utils/embedStore");
   const greetingStore = require("../src/utils/greetingStore");
   const renderer = require("../src/utils/embedRenderer");
-  const { buildEmbedEditorComponents } = require("../src/utils/embedEditorUi");
+  const { buildEmbedEditorComponents, appendSavedStatus } = require("../src/utils/embedEditorUi");
 
   const guildId = "guild-test";
   const userId = "user-test";
@@ -26,6 +26,12 @@ try {
   assert.equal(editorRows[0].components.length, 1);
   assert.equal(editorRows[1].components.length, 3);
   assert.equal(editorRows[0].components[0].label, "Sửa thông tin cơ bản (màu / tiêu đề / nội dung)");
+
+  const originalEditorText = "Đã tạo Embed với tên wlc.\\n• Có thể gọi lại bằng {embed:wlc}.\\n• Dùng /set greet msg để cấu hình lời chào.";
+  const firstSaveText = appendSavedStatus(originalEditorText, "wlc");
+  const secondSaveText = appendSavedStatus(firstSaveText, "wlc");
+  assert.ok(secondSaveText.startsWith(originalEditorText));
+  assert.equal((secondSaveText.match(/Đã lưu thay đổi cho Embed/g) || []).length, 1);
 
   const created = embedStore.createEmbed(guildId, "wlc", userId);
   assert.equal(created.ok, true);
