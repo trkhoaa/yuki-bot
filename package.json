@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "deploy-commands": "node deploy-commands.js",
-    "check": "node scripts/check.js && node scripts/check-commands.js"
+    "check": "node scripts/check.js && node scripts/check-commands.js && node scripts/check-embed-system.js"
   },
   "engines": {
     "node": ">=22.12.0"

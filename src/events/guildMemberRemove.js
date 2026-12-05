@@ -1,27 +1,26 @@
 const { Events } = require("discord.js");
-const { getGoodbyeConfig } = require("../utils/welcomeStore");
-const { buildGoodbyePayload } = require("../utils/welcomeMessage");
+const { getGreetingConfig } = require("../utils/greetingStore");
+const { buildGreetingPayload } = require("../utils/embedRenderer");
 
 module.exports = {
   name: Events.GuildMemberRemove,
   async execute(member) {
-    const configuredGuildId = process.env.GUILD_ID;
-    if (!configuredGuildId || member.guild.id !== configuredGuildId) return;
-
     try {
-      const config = getGoodbyeConfig(member.guild.id);
-      if (!config || config.enabled !== true || !config.channelId) return;
+      const config = getGreetingConfig(member.guild.id, "leave");
+      if (!config?.channelId || !config.message) return;
 
+      const payload = buildGreetingPayload(member.guild, member, config, "leave");
       const channel = await member.guild.channels.fetch(config.channelId).catch(() => null);
+
       if (!channel || !channel.isTextBased() || typeof channel.send !== "function") {
-        console.error("[Goodbye] Configured goodbye channel is missing or is not a text channel.");
+        console.error("[Leave] The configured channel is missing or unavailable.");
         return;
       }
 
-      await channel.send(buildGoodbyePayload(member, config));
-      console.log("[Goodbye] Sent goodbye message for " + member.user.tag + ".");
+      await channel.send(payload);
+      console.log("[Leave] Processed farewell for " + member.user.tag + " in " + member.guild.name + ".");
     } catch (error) {
-      console.error("[Goodbye] Failed to send goodbye message:", error);
+      console.error("[Leave] Failed to process member leave:", error);
     }
   }
 };

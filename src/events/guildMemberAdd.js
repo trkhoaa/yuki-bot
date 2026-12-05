@@ -1,27 +1,32 @@
 const { Events } = require("discord.js");
-const { getWelcomeConfig } = require("../utils/welcomeStore");
-const { buildWelcomePayload } = require("../utils/welcomeMessage");
+const { getGreetingConfig } = require("../utils/greetingStore");
+const { buildGreetingPayload } = require("../utils/embedRenderer");
 
 module.exports = {
   name: Events.GuildMemberAdd,
   async execute(member) {
-    const configuredGuildId = process.env.GUILD_ID;
-    if (!configuredGuildId || member.guild.id !== configuredGuildId) return;
-
     try {
-      const config = getWelcomeConfig(member.guild.id);
-      if (!config || config.enabled !== true || !config.channelId) return;
+      const config = getGreetingConfig(member.guild.id, "greet");
+      if (!config?.channelId || !config.message) return;
 
+      const payload = buildGreetingPayload(member.guild, member, config, "greet");
       const channel = await member.guild.channels.fetch(config.channelId).catch(() => null);
-      if (!channel || !channel.isTextBased() || typeof channel.send !== "function") {
-        console.error("[Welcome] Configured welcome channel is missing or is not a text channel.");
-        return;
+
+      if (channel && channel.isTextBased() && typeof channel.send === "function") {
+        await channel.send(payload);
+      } else {
+        console.error("[Greet] The configured channel is missing or unavailable.");
       }
 
-      await channel.send(buildWelcomePayload(member, config));
-      console.log("[Welcome] Sent welcome message for " + member.user.tag + ".");
+      if (config.dm === true) {
+        await member.send(payload).catch((error) => {
+          console.warn("[Greet] Could not DM the new member:", error.message);
+        });
+      }
+
+      console.log("[Greet] Processed welcome for " + member.user.tag + " in " + member.guild.name + ".");
     } catch (error) {
-      console.error("[Welcome] Failed to send welcome message:", error);
+      console.error("[Greet] Failed to process member join:", error);
     }
   }
 };
