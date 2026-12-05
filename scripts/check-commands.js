@@ -18,10 +18,13 @@ for (const file of files) {
   names.add(name);
 
   if (!["public", "private"].includes(command.visibility)) {
-    throw new Error("Command must declare visibility as public or private: " + name);
+    throw new Error("Command must explicitly declare public or private visibility: " + name);
   }
   if (command.visibility === "private" && command.ownerOnly !== true) {
     throw new Error("Private command must enable ownerOnly: " + name);
+  }
+  if (command.visibility === "public" && command.ownerOnly === true) {
+    throw new Error("Public command cannot be ownerOnly: " + name);
   }
   if (command.dmEnabled !== undefined && typeof command.dmEnabled !== "boolean") {
     throw new Error("dmEnabled must be a boolean: " + name);

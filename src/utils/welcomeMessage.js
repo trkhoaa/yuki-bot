@@ -1,13 +1,18 @@
 const { EmbedBuilder } = require("discord.js");
 
-function renderTemplate(template, member) {
+function renderTemplate(template, member, options = {}) {
+  const username = member.user.username;
   const replacements = {
-    user: "<@" + member.id + ">",
-    username: member.user.username,
+    user: options.mentionUser === false ? "**" + username + "**" : "<@" + member.id + ">",
+    username,
     server: member.guild.name,
     memberCount: member.guild.memberCount.toLocaleString("vi-VN")
   };
-  return String(template || "").replace(/\{(user|username|server|memberCount)\}/g, (_, key) => replacements[key]);
+
+  return String(template || "").replace(
+    /\{(user|username|server|memberCount)\}/g,
+    (_, key) => replacements[key]
+  );
 }
 
 function buildWelcomePayload(member, config) {
@@ -35,4 +40,34 @@ function buildWelcomePayload(member, config) {
   };
 }
 
-module.exports = { renderTemplate, buildWelcomePayload };
+function buildGoodbyePayload(member, config) {
+  const title = renderTemplate(
+    config.title || "Tạm biệt, {username}",
+    member,
+    { mentionUser: false }
+  );
+  const description = renderTemplate(
+    config.message || "**{username}** đã rời khỏi **{server}**.",
+    member,
+    { mentionUser: false }
+  );
+
+  const embed = new EmbedBuilder()
+    .setColor(Number.isInteger(config.color) ? config.color : 0x829A86)
+    .setTitle(title.slice(0, 256))
+    .setDescription(description.slice(0, 4000))
+    .setThumbnail(member.user.displayAvatarURL({ size: 512 }))
+    .addFields({
+      name: "Thành viên còn lại",
+      value: member.guild.memberCount.toLocaleString("vi-VN"),
+      inline: true
+    })
+    .setFooter({ text: "Yuki | " + member.guild.name });
+
+  return {
+    embeds: [embed],
+    allowedMentions: { parse: [], users: [], roles: [] }
+  };
+}
+
+module.exports = { renderTemplate, buildWelcomePayload, buildGoodbyePayload };
