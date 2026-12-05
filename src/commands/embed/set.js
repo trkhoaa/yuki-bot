@@ -27,7 +27,7 @@ function addMessageSubcommand(group, kind) {
     ? "Nội dung gửi khi thành viên tham gia."
     : "Nội dung gửi khi thành viên rời server.";
 
-  const subcommand = group.addSubcommand((command) =>
+  group.addSubcommand((command) => {
     command
       .setName("msg")
       .setDescription(description)
@@ -37,23 +37,29 @@ function addMessageSubcommand(group, kind) {
           .setDescription("Dùng {user}, {username}, {server}, {memberCount}, {embed:name}.")
           .setMaxLength(2000)
           .setRequired(true)
-      )
-  );
+      );
 
-  if (kind === "greet") {
-    subcommand.addBooleanOption((option) =>
-      option
-        .setName("dm")
-        .setDescription("Có gửi thêm tin nhắn riêng cho thành viên mới không?")
-        .setRequired(false)
-    );
-  }
+    if (kind === "greet") {
+      command.addBooleanOption((option) =>
+        option
+          .setName("dm")
+          .setDescription("Có gửi thêm tin nhắn riêng cho thành viên mới không?")
+          .setRequired(false)
+      );
+    }
 
-  return subcommand;
+    return command;
+  });
+
+  return group;
 }
 
-function addChannelSubcommand(group, description) {
-  return group.addSubcommand((command) =>
+function addChannelSubcommand(group, kind) {
+  const description = kind === "greet"
+    ? "Chọn kênh gửi lời chào."
+    : "Chọn kênh gửi lời tạm biệt.";
+
+  group.addSubcommand((command) =>
     command
       .setName("channel")
       .setDescription(description)
@@ -65,6 +71,16 @@ function addChannelSubcommand(group, description) {
           .setRequired(true)
       )
   );
+
+  return group;
+}
+
+function buildGreetingGroup(group, kind) {
+  const description = kind === "greet" ? "Cấu hình lời chào." : "Cấu hình lời tạm biệt.";
+  group.setName(kind).setDescription(description);
+  addMessageSubcommand(group, kind);
+  addChannelSubcommand(group, kind);
+  return group;
 }
 
 module.exports = {
@@ -73,18 +89,8 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("set")
     .setDescription("Thiết lập nội dung và kênh Greet / Leave.")
-    .addSubcommandGroup((group) =>
-      addChannelSubcommand(
-        addMessageSubcommand(group.setName("greet").setDescription("Cấu hình lời chào."), "greet"),
-        "Chọn kênh gửi lời chào."
-      )
-    )
-    .addSubcommandGroup((group) =>
-      addChannelSubcommand(
-        addMessageSubcommand(group.setName("leave").setDescription("Cấu hình lời tạm biệt."), "leave"),
-        "Chọn kênh gửi lời tạm biệt."
-      )
-    ),
+    .addSubcommandGroup((group) => buildGreetingGroup(group, "greet"))
+    .addSubcommandGroup((group) => buildGreetingGroup(group, "leave")),
   async execute(interaction) {
     if (!interaction.inGuild()) {
       await interaction.reply({ content: "Lệnh này chỉ dùng trong server.", ephemeral: true });
