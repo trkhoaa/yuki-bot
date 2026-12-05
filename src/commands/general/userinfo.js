@@ -1,7 +1,8 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 
 module.exports = {
-  ownerOnly: false,
+  visibility: "private",
+  ownerOnly: true,
   dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("userinfo")
@@ -12,9 +13,9 @@ module.exports = {
         .setRequired(false)
     ),
   async execute(interaction, client) {
+    await interaction.deferReply({ ephemeral: true });
     const user = interaction.options.getUser("user") || interaction.user;
-    const guildId = process.env.GUILD_ID;
-    const guild = interaction.guild || await client.guilds.fetch(guildId);
+    const guild = interaction.guild || await client.guilds.fetch(process.env.GUILD_ID);
     const member = await guild.members.fetch(user.id).catch(() => null);
 
     const embed = new EmbedBuilder()
@@ -29,36 +30,29 @@ module.exports = {
       );
 
     if (member) {
-      embed.addFields({
-        name: "Ngày tham gia server",
-        value: member.joinedTimestamp
-          ? "<t:" + Math.floor(member.joinedTimestamp / 1000) + ":F>"
-          : "Không có dữ liệu",
-        inline: false
-      });
-
       const roles = member.roles.cache
         .filter((role) => role.id !== guild.id)
         .sort((a, b) => b.position - a.position)
         .map((role) => role.toString());
-
-      const roleText = roles.length
-        ? roles.join(", ").slice(0, 1000) + (roles.join(", ").length > 1000 ? "…" : "")
-        : "Không có role riêng";
-
-      embed.addFields({
-        name: "Roles (" + roles.length + ")",
-        value: roleText,
-        inline: false
-      });
+      embed.addFields(
+        {
+          name: "Ngày tham gia server",
+          value: member.joinedTimestamp ? "<t:" + Math.floor(member.joinedTimestamp / 1000) + ":F>" : "Không có dữ liệu",
+          inline: false
+        },
+        {
+          name: "Roles (" + roles.length + ")",
+          value: roles.length ? roles.join(", ").slice(0, 1000) : "Không có role riêng",
+          inline: false
+        }
+      );
     } else {
       embed.addFields({
         name: "Trạng thái trong server",
-        value: "Không tìm thấy người dùng này trong server được cấu hình.",
+        value: "Người dùng này không phải thành viên của server được cấu hình.",
         inline: false
       });
     }
-
-    await interaction.reply({ embeds: [embed] });
+    await interaction.editReply({ embeds: [embed] });
   }
 };

@@ -2,7 +2,8 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const { formatDuration } = require("../../utils/formatDuration");
 
 module.exports = {
-  ownerOnly: false,
+  visibility: "private",
+  ownerOnly: true,
   dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("uptime")
@@ -10,7 +11,6 @@ module.exports = {
   async execute(interaction, client) {
     const uptime = Math.max(0, client.uptime || 0);
     const startedAt = Date.now() - uptime;
-
     const embed = new EmbedBuilder()
       .setColor(0x829A86)
       .setTitle("Yuki | Uptime")
@@ -19,7 +19,6 @@ module.exports = {
         { name: "Khởi động lúc", value: "<t:" + Math.floor(startedAt / 1000) + ":F>", inline: false }
       )
       .setFooter({ text: "Đây là uptime của tiến trình hiện tại, không phải thống kê lịch sử uptime." });
-
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed], ephemeral: true });
   }
 };

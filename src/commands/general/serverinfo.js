@@ -1,18 +1,14 @@
-const {
-  SlashCommandBuilder,
-  EmbedBuilder,
-  ChannelType
-} = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require("discord.js");
 
 module.exports = {
-  ownerOnly: false,
+  visibility: "private",
+  ownerOnly: true,
   dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("serverinfo")
     .setDescription("Xem thông tin server và thống kê kênh."),
   async execute(interaction, client) {
-    await interaction.deferReply();
-
+    await interaction.deferReply({ ephemeral: true });
     const guild = interaction.guild || await client.guilds.fetch(process.env.GUILD_ID);
     await guild.fetch();
     await guild.channels.fetch().catch(() => null);
@@ -27,21 +23,17 @@ module.exports = {
       ChannelType.PrivateThread,
       ChannelType.AnnouncementThread
     ]);
-
     const channels = [...guild.channels.cache.values()]
       .filter((channel) => textChannelTypes.has(channel.type))
       .sort((a, b) => a.rawPosition - b.rawPosition);
-
     const countLines = channels.map((channel) => {
       const count = client.messageCountsSinceStartup?.get(channel.id) || 0;
       return channel.toString() + " — **" + count.toLocaleString("vi-VN") + "**";
     });
 
     let channelList = countLines.join("\n") || "Không tìm thấy kênh văn bản.";
-    const maxLength = 1024;
-    if (channelList.length > maxLength) {
-      channelList = channelList.slice(0, maxLength - 35).trimEnd()
-        + "\n… Danh sách đã được rút gọn.";
+    if (channelList.length > 1024) {
+      channelList = channelList.slice(0, 989).trimEnd() + "\n… Danh sách đã được rút gọn.";
     }
 
     const embed = new EmbedBuilder()
@@ -52,20 +44,13 @@ module.exports = {
         { name: "Ngày tạo server", value: "<t:" + Math.floor(guild.createdTimestamp / 1000) + ":F>", inline: false },
         { name: "Thành viên", value: guild.memberCount.toLocaleString("vi-VN"), inline: true },
         { name: "Số kênh văn bản", value: String(channels.length), inline: true },
-        {
-          name: "Tin nhắn của thành viên ghi nhận từ khi Yuki khởi động",
-          value: channelList,
-          inline: false
-        }
+        { name: "Tin nhắn thành viên từ lần Yuki khởi động", value: channelList, inline: false }
       );
-
     if (iconUrl) embed.setThumbnail(iconUrl);
     if (bannerUrl) embed.setImage(bannerUrl);
-
     embed.setFooter({
-      text: "Số tin nhắn chỉ tính tin nhắn thành viên gửi từ lần khởi động hiện tại. Discord API không cung cấp tổng số tin nhắn lịch sử của từng kênh."
+      text: "Chỉ đếm tin nhắn thành viên từ lần khởi động hiện tại; Discord API không cung cấp tổng tin nhắn lịch sử từng kênh."
     });
-
     await interaction.editReply({ embeds: [embed] });
   }
 };

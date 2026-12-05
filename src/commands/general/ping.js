@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 
 module.exports = {
-  ownerOnly: false,
+  visibility: "public",
   dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("ping")
@@ -11,7 +11,6 @@ module.exports = {
     await interaction.deferReply();
     const apiLatency = Date.now() - startedAt;
     const gatewayLatency = Math.round(client.ws.ping);
-
     const embed = new EmbedBuilder()
       .setColor(0x829A86)
       .setTitle("Yuki | Pong!")
@@ -20,7 +19,6 @@ module.exports = {
         { name: "API Response", value: apiLatency + " ms", inline: true }
       )
       .setFooter({ text: "Số liệu được đo tại thời điểm thực hiện lệnh." });
-
     await interaction.editReply({ embeds: [embed] });
   }
 };

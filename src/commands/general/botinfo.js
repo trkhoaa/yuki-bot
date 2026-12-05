@@ -2,14 +2,14 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const { formatDuration } = require("../../utils/formatDuration");
 
 module.exports = {
-  ownerOnly: false,
+  visibility: "private",
+  ownerOnly: true,
   dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("botinfo")
     .setDescription("Xem thông tin và trạng thái hoạt động của Yuki."),
   async execute(interaction, client) {
-    await interaction.deferReply();
-
+    await interaction.deferReply({ ephemeral: true });
     const guild = interaction.guild || await client.guilds.fetch(process.env.GUILD_ID);
     const botUser = await client.user.fetch();
     const member = await guild.members.fetch(client.user.id).catch(() => null);
@@ -30,17 +30,11 @@ module.exports = {
         { name: "ID", value: botUser.id, inline: false },
         { name: "Thời gian hoạt động", value: formatDuration(client.uptime || 0), inline: true },
         { name: "Ngày tạo tài khoản", value: "<t:" + Math.floor(botUser.createdTimestamp / 1000) + ":F>", inline: false },
-        {
-          name: "Role trong server",
-          value: roles.length ? roles.join(", ").slice(0, 1024) : "Chưa có role riêng",
-          inline: false
-        }
+        { name: "Role trong server", value: roles.length ? roles.join(", ").slice(0, 1024) : "Chưa có role riêng", inline: false }
       );
-
     const bannerUrl = botUser.bannerURL({ size: 1024 });
     if (bannerUrl) embed.setImage(bannerUrl);
     else embed.addFields({ name: "Banner", value: "Bot hiện chưa thiết lập banner.", inline: false });
-
     embed.setFooter({ text: "Uptime tính từ lần khởi động gần nhất của Yuki." });
     await interaction.editReply({ embeds: [embed] });
   }
