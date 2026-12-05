@@ -5,14 +5,18 @@ const {
 } = require("discord.js");
 
 module.exports = {
-  ownerOnly: true,
+  ownerOnly: false,
+  dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("serverinfo")
     .setDescription("Xem thông tin server và thống kê kênh."),
   async execute(interaction, client) {
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply();
 
-    const guild = await interaction.guild.fetch();
+    const guild = interaction.guild || await client.guilds.fetch(process.env.GUILD_ID);
+    await guild.fetch();
+    await guild.channels.fetch().catch(() => null);
+
     const iconUrl = guild.iconURL({ size: 512 });
     const bannerUrl = guild.bannerURL({ size: 1024 });
     const textChannelTypes = new Set([
