@@ -20,9 +20,11 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor(0x829A86)
       .setTitle("Thành viên | " + guild.name)
-      .setThumbnail(guild.iconURL({ size: 512 }))
       .setDescription("Server hiện có **" + guild.memberCount.toLocaleString("vi-VN") + "** thành viên.")
       .setFooter({ text: "Dữ liệu thành viên do Discord cung cấp." });
+
+    const iconUrl = guild.iconURL({ size: 512 });
+    if (iconUrl) embed.setThumbnail(iconUrl);
 
     await interaction.reply({ embeds: [embed] });
   }
