@@ -289,6 +289,14 @@ module.exports = {
     }
 
     if (subcommand === "test") {
+      if (!canManageGuild(interaction)) {
+        await interaction.reply({ content: "Bạn cần quyền Quản lý máy chủ để gửi thử Embed.", ephemeral: true });
+        return;
+      }
+      if (!interaction.channel || typeof interaction.channel.send !== "function") {
+        await interaction.reply({ content: "Không thể gửi Embed trong kênh hiện tại.", ephemeral: true });
+        return;
+      }
       const preview = buildPreview(template, interaction);
       await interaction.channel.send({ embeds: [preview] });
       await interaction.reply({
