@@ -1,13 +1,14 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 
 module.exports = {
-  ownerOnly: true,
+  ownerOnly: false,
+  dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("ping")
     .setDescription("Kiểm tra độ trễ kết nối của Yuki."),
   async execute(interaction, client) {
     const startedAt = Date.now();
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply();
     const apiLatency = Date.now() - startedAt;
     const gatewayLatency = Math.round(client.ws.ping);
 
