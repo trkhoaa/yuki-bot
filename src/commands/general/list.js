@@ -95,22 +95,23 @@ function flattenCommandOptions(command) {
 
 module.exports = {
   visibility: "public",
+  ephemeralReplies: false,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("list")
     .setDescription("Xem danh sách lệnh hoặc toàn bộ placeholder của Yuki.")
-    .addSubcommand((subcommand) =>
-      subcommand
-        .setName("command")
-        .setDescription("Xem các lệnh công khai và riêng tư của Yuki.")
-    )
-    .addSubcommand((subcommand) =>
-      subcommand
-        .setName("pld")
-        .setDescription("Xem toàn bộ placeholder có thể sử dụng.")
+    .addStringOption((option) =>
+      option
+        .setName("type")
+        .setDescription("Chọn danh sách cần xem.")
+        .addChoices(
+          { name: "command", value: "command" },
+          { name: "Placeholder", value: "placeholder" }
+        )
+        .setRequired(true)
     ),
   async execute(interaction, client) {
-    const mode = interaction.options.getSubcommand();
+    const mode = interaction.options.getString("type", true);
 
     if (mode === "command") {
       const isOwner = interaction.user.id === process.env.OWNER_ID;
@@ -150,11 +151,11 @@ module.exports = {
             : publicCommands.length + " lệnh công khai • Lệnh riêng tư dành cho chủ bot"
         });
 
-      await interaction.reply({ embeds: [embed], ephemeral: true });
+      await interaction.reply({ embeds: [embed] });
       return;
     }
 
-    if (mode === "pld") {
+    if (mode === "placeholder") {
       const sampleGuild = {
         id: "placeholder-check",
         name: "Yuki",
@@ -202,7 +203,7 @@ module.exports = {
         )
         .setFooter({ text: "Ngày giờ sử dụng múi giờ Việt Nam (UTC+7)." });
 
-      await interaction.reply({ embeds: [embed], ephemeral: true });
+      await interaction.reply({ embeds: [embed] });
     }
   }
 };

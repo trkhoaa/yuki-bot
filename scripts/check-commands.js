@@ -53,9 +53,31 @@ for (const file of files) {
   if (command.dmEnabled !== undefined && typeof command.dmEnabled !== "boolean") {
     throw new Error("dmEnabled must be a boolean: " + name);
   }
+  if (command.ephemeralReplies !== undefined && typeof command.ephemeralReplies !== "boolean") {
+    throw new Error("ephemeralReplies must be a boolean: " + name);
+  }
 
   const payload = command.data.toJSON();
   assertRequiredOptionsComeFirst(payload.options, "/" + name);
+
+  if (name === "list") {
+    const options = payload.options || [];
+    const option = options[0];
+    const choices = (option?.choices || []).map((choice) => choice.name + ":" + choice.value);
+    if (
+      options.length !== 1
+      || option.type !== 3
+      || option.name !== "type"
+      || option.required !== true
+      || choices.join("|") !== "command:command|Placeholder:placeholder"
+    ) {
+      throw new Error("/list must expose one required type option with command and Placeholder choices.");
+    }
+  }
+
+  if (["list", "set", "test"].includes(name) && command.ephemeralReplies !== false) {
+    throw new Error("/" + name + " must declare public interaction replies.");
+  }
 
   if (command.visibility === "public") publicCount += 1;
   else privateCount += 1;

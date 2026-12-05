@@ -38,7 +38,7 @@ Every command declares visibility as public or private.
 
 ## Embed Template commands
 
-- /embed create: Create an Embed Template and open the preview editor.\n- /list command: List public commands and, for the bot owner, private commands.\n- /list pld: List all supported placeholders.
+- /embed create: Create an Embed Template and open the preview editor.\n- /list (type: command): List public commands and, for the bot owner, private commands.\n- /list (type: Placeholder): List all supported placeholders.
 - /embed list: List saved Embed Templates.
 - /embed show: Show an ephemeral preview of a saved Embed.
 - /embed test: Send a saved Embed into the current channel.
@@ -119,4 +119,4 @@ These files live on FadeHost's persistent data volume and survive redeploys. The
 - scripts/: Syntax and behavioral checks.
 
 Run npm run check before deployment.
-\n\n## Command and placeholder index\n\nUse `/list command` to view the Public and Private command groups. The Private group is fully shown only to the bot owner. Use `/list pld` to view the supported placeholder catalog.\n
+\n\n## Command and placeholder index\n\nUse `/list` and choose `command` or `Placeholder` from the required `type` option. The Private group is fully shown only to the bot owner. Replies from `/list`, `/set greet/leave` and `/test greet/leave` are public; private owner commands remain ephemeral.\n

@@ -32,9 +32,6 @@ module.exports = {
         { name: "Ngày tạo tài khoản", value: "<t:" + Math.floor(botUser.createdTimestamp / 1000) + ":F>", inline: false },
         { name: "Role trong server", value: roles.length ? roles.join(", ").slice(0, 1024) : "Chưa có role riêng", inline: false }
       );
-    const bannerUrl = botUser.bannerURL({ size: 1024 });
-    if (bannerUrl) embed.setImage(bannerUrl);
-    else embed.addFields({ name: "Banner", value: "Bot hiện chưa thiết lập banner.", inline: false });
     embed.setFooter({ text: "Uptime tính từ lần khởi động gần nhất của Yuki." });
     await interaction.editReply({ embeds: [embed] });
   }

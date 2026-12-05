@@ -85,6 +85,7 @@ function buildGreetingGroup(group, kind) {
 
 module.exports = {
   visibility: "public",
+  ephemeralReplies: false,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("set")
@@ -93,13 +94,12 @@ module.exports = {
     .addSubcommandGroup((group) => buildGreetingGroup(group, "leave")),
   async execute(interaction) {
     if (!interaction.inGuild()) {
-      await interaction.reply({ content: "Lệnh này chỉ sử dụng được trong server Discord.", ephemeral: true });
+      await interaction.reply({ content: "Lệnh này chỉ sử dụng được trong server Discord." });
       return;
     }
     if (!canManageGuild(interaction)) {
       await interaction.reply({
-        content: "Bạn cần quyền Quản lý máy chủ để thay đổi cấu hình Greet / Leave.",
-        ephemeral: true
+        content: "Bạn cần quyền Quản lý máy chủ để thay đổi cấu hình Greet / Leave."
       });
       return;
     }
@@ -113,8 +113,7 @@ module.exports = {
 
       if (kind === "leave" && hasDmMarker) {
         await interaction.reply({
-          content: "DM chỉ áp dụng cho Greet vì thành viên đã rời server thì bot không thể bảo đảm gửi DM. Hãy bỏ {dm} khỏi nội dung Leave.",
-          ephemeral: true
+          content: "DM chỉ áp dụng cho Greet vì thành viên đã rời server thì bot không thể bảo đảm gửi DM. Hãy bỏ {dm} khỏi nội dung Leave."
         });
         return;
       }
@@ -123,15 +122,13 @@ module.exports = {
       if (!validation.ok) {
         if (validation.reason === "too-many") {
           await interaction.reply({
-            content: "Một tin nhắn chỉ được gắn tối đa 10 embed. Nội dung chưa được lưu.",
-            ephemeral: true
+            content: "Một tin nhắn chỉ được gắn tối đa 10 embed. Nội dung chưa được lưu."
           });
           return;
         }
         await interaction.reply({
           content: "Không tìm thấy mẫu Embed " + validation.missing.join(", ")
-            + ". Hãy dùng /embed list để kiểm tra tên. Cấu hình cũ được giữ nguyên.",
-          ephemeral: true
+            + ". Hãy dùng /embed list để kiểm tra tên. Cấu hình cũ được giữ nguyên."
         });
         return;
       }
@@ -150,8 +147,7 @@ module.exports = {
       await interaction.reply({
         content: "Đã lưu nội dung " + (kind === "greet" ? "Greet" : "Leave") + " thành công."
           + (kind === "greet" && patch.dm ? "\nĐã bật gửi thêm DM cho thành viên mới." : "")
-          + refs,
-        ephemeral: true
+          + refs
       });
       return;
     }
@@ -162,8 +158,7 @@ module.exports = {
 
       if (!ready) {
         await interaction.reply({
-          content: "Kênh không hợp lệ hoặc Yuki thiếu quyền View Channel, Send Messages hay Embed Links.",
-          ephemeral: true
+          content: "Kênh không hợp lệ hoặc Yuki thiếu quyền View Channel, Send Messages hay Embed Links."
         });
         return;
       }
@@ -177,8 +172,7 @@ module.exports = {
 
       await interaction.reply({
         content: "Đã đặt kênh " + (kind === "greet" ? "Greet" : "Leave") + " thành " + channel.toString() + "."
-          + (hasMessage ? "" : "\nTiếp theo hãy dùng /set " + kind + " msg để nhập nội dung."),
-        ephemeral: true
+          + (hasMessage ? "" : "\nTiếp theo hãy dùng /set " + kind + " msg để nhập nội dung.")
       });
     }
   }

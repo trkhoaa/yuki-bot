@@ -9,6 +9,7 @@ function canManageGuild(interaction) {
 
 module.exports = {
   visibility: "public",
+  ephemeralReplies: false,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("test")
@@ -21,13 +22,12 @@ module.exports = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild()) {
-      await interaction.reply({ content: "Lệnh này chỉ dùng trong server Discord.", ephemeral: true });
+      await interaction.reply({ content: "Lệnh này chỉ dùng trong server Discord." });
       return;
     }
     if (!canManageGuild(interaction)) {
       await interaction.reply({
-        content: "Bạn cần quyền Quản lý máy chủ để kiểm thử Greet hoặc Leave.",
-        ephemeral: true
+        content: "Bạn cần quyền Quản lý máy chủ để kiểm thử Greet hoặc Leave."
       });
       return;
     }
@@ -38,8 +38,7 @@ module.exports = {
 
     if (!config?.channelId || !config.message) {
       await interaction.reply({
-        content: "Chưa cấu hình đầy đủ " + label + ". Hãy dùng /set " + kind + " msg và /set " + kind + " channel trước.",
-        ephemeral: true
+        content: "Chưa cấu hình đầy đủ " + label + ". Hãy dùng /set " + kind + " msg và /set " + kind + " channel trước."
       });
       return;
     }
@@ -47,8 +46,7 @@ module.exports = {
     const channel = await interaction.guild.channels.fetch(config.channelId).catch(() => null);
     if (!channel || !channel.isTextBased() || typeof channel.send !== "function") {
       await interaction.reply({
-        content: "Không tìm thấy kênh nhận " + label + ". Hãy cấu hình lại bằng /set " + kind + " channel.",
-        ephemeral: true
+        content: "Không tìm thấy kênh nhận " + label + ". Hãy cấu hình lại bằng /set " + kind + " channel."
       });
       return;
     }
@@ -59,8 +57,7 @@ module.exports = {
       payload = buildGreetingPayload(interaction.guild, member, config, kind);
     } catch (error) {
       await interaction.reply({
-        content: "Không thể dựng bản thử " + label + ": " + error.message,
-        ephemeral: true
+        content: "Không thể dựng bản thử " + label + ": " + error.message
       });
       return;
     }
@@ -70,8 +67,7 @@ module.exports = {
       content: "Đã gửi bản thử " + label + " tại " + channel.toString() + "."
         + (kind === "greet" && config.dm === true
           ? "\nBản thử không gửi DM để tránh gửi tin nhắn riêng ngoài ý muốn."
-          : ""),
-      ephemeral: true
+          : "")
     });
   }
 };
