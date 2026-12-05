@@ -2,18 +2,20 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const { formatDuration } = require("../../utils/formatDuration");
 
 module.exports = {
-  ownerOnly: true,
+  ownerOnly: false,
+  dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("botinfo")
     .setDescription("Xem thông tin và trạng thái hoạt động của Yuki."),
   async execute(interaction, client) {
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply();
 
+    const guild = interaction.guild || await client.guilds.fetch(process.env.GUILD_ID);
     const botUser = await client.user.fetch();
-    const member = await interaction.guild.members.fetch(client.user.id).catch(() => null);
+    const member = await guild.members.fetch(client.user.id).catch(() => null);
     const roles = member
       ? member.roles.cache
-          .filter((role) => role.id !== interaction.guild.id)
+          .filter((role) => role.id !== guild.id)
           .sort((a, b) => b.position - a.position)
           .map((role) => role.toString())
       : [];
