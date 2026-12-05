@@ -1,7 +1,7 @@
-<!--
-Ảnh avatar chính thức của Yuki sẽ được đặt ở đây, căn giữa phía trên tên bot.
-Chỉ thêm ảnh sau khi đã xác minh đúng avatar của tài khoản bot Discord.
--->
+<p align="center">
+  <img src="assets/916F35EE-AC4C-44E6-8C5D-6902C69246E2.gif" alt="Yuki Bot avatar" width="180">
+</p>
+
 <h1 align="center">Yuki Bot</h1>
 
 <p align="center">
@@ -51,7 +51,8 @@ Chỉ thêm ảnh sau khi đã xác minh đúng avatar của tài khoản bot Di
 
 ### Avatar và biểu ngữ
 
-- **Avatar:** bot lấy avatar trực tiếp từ tài khoản bot Discord. Lệnh **`/botinfo`** dùng avatar hiện tại làm ảnh thu nhỏ trong Embed. Repo hiện không chứa một tệp ảnh avatar tĩnh riêng, vì vậy README không gắn một ảnh có thể đã lỗi thời.
+- **Ảnh avatar trong README:** GIF động tại [`assets/916F35EE-AC4C-44E6-8C5D-6902C69246E2.gif`](assets/916F35EE-AC4C-44E6-8C5D-6902C69246E2.gif) được căn giữa phía trên tiêu đề. Đây là ảnh hiển thị trong tài liệu và không tự đồng bộ khi avatar Discord thay đổi.
+- **Avatar trong `/botinfo`:** bot lấy avatar hiện tại trực tiếp từ tài khoản bot Discord và dùng làm ảnh thu nhỏ trong Embed.
 - **Biểu ngữ của bot:** **`/botinfo`** hiện không tải hoặc hiển thị banner của bot. Repo cũng không chứa tệp banner bot riêng.
 - **Biểu ngữ máy chủ:** **`/serverinfo`** có thể hiển thị banner của máy chủ chính nếu máy chủ đã thiết lập banner; đây là banner máy chủ, không phải banner bot.
 
