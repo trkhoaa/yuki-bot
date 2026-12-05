@@ -13,8 +13,8 @@ async function deny(interaction, content) {
 
 async function checkInteractionAccess(interaction, handler) {
   const ownerId = process.env.OWNER_ID;
-  const guildId = process.env.GUILD_ID;
-  if (!ownerId || !guildId) {
+  const configuredGuildId = process.env.GUILD_ID;
+  if (!ownerId || !configuredGuildId) {
     await deny(interaction, "Yuki chưa được cấu hình OWNER_ID hoặc GUILD_ID.");
     return false;
   }
@@ -23,8 +23,9 @@ async function checkInteractionAccess(interaction, handler) {
   const privateCommand = visibility !== "public";
 
   if (interaction.inGuild?.()) {
-    if (interaction.guildId !== guildId) {
-      await deny(interaction, "Yuki chưa được cấu hình để hoạt động trong server này.");
+    // Public commands work in every server where Yuki is installed.
+    if (privateCommand && interaction.guildId !== configuredGuildId) {
+      await deny(interaction, "Lệnh riêng tư chỉ hoạt động trong server chính đã cấu hình cho Yuki.");
       return false;
     }
     if (privateCommand && !isOwner(interaction.user.id)) {
