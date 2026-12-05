@@ -2,7 +2,8 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const { formatDuration } = require("../../utils/formatDuration");
 
 module.exports = {
-  ownerOnly: true,
+  ownerOnly: false,
+  dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("uptime")
     .setDescription("Xem thời gian Yuki đã hoạt động kể từ lần khởi động gần nhất."),
@@ -19,6 +20,6 @@ module.exports = {
       )
       .setFooter({ text: "Đây là uptime của tiến trình hiện tại, không phải thống kê lịch sử uptime." });
 
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply({ embeds: [embed] });
   }
 };
