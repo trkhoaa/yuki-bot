@@ -1,5 +1,3 @@
-# Yuki Bot
-
 <!--
 Ảnh avatar chính thức của Yuki sẽ được đặt ở đây, căn giữa phía trên tên bot.
 Chỉ thêm ảnh sau khi đã xác minh đúng avatar của tài khoản bot Discord.
