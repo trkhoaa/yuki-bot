@@ -1,5 +1,11 @@
 # Yuki Bot
 
+<!--
+Ảnh avatar chính thức của Yuki sẽ được đặt ở đây, căn giữa phía trên tên bot.
+Chỉ thêm ảnh sau khi đã xác minh đúng avatar của tài khoản bot Discord.
+-->
+<h1 align="center">Yuki Bot</h1>
+
 <p align="center">
   <strong>Một bot Discord đa chức năng, viết bằng Node.js và discord.js v14.</strong><br>
   Quản lý Embed Template, lời chào thành viên, lời tạm biệt và các thông tin vận hành của máy chủ.
@@ -47,11 +53,11 @@
 
 ### Avatar và biểu ngữ
 
-- **Avatar:** bot lấy avatar trực tiếp từ tài khoản bot Discord. Lệnh /botinfo dùng avatar hiện tại làm ảnh thu nhỏ trong Embed. Repo hiện không chứa một tệp ảnh avatar tĩnh riêng, vì vậy README không gắn một ảnh có thể đã lỗi thời.
-- **Biểu ngữ của bot:** /botinfo hiện không tải hoặc hiển thị banner của bot. Repo cũng không chứa tệp banner bot riêng.
-- **Biểu ngữ máy chủ:** /serverinfo có thể hiển thị banner của máy chủ chính nếu máy chủ đã thiết lập banner; đây là banner máy chủ, không phải banner bot.
+- **Avatar:** bot lấy avatar trực tiếp từ tài khoản bot Discord. Lệnh **`/botinfo`** dùng avatar hiện tại làm ảnh thu nhỏ trong Embed. Repo hiện không chứa một tệp ảnh avatar tĩnh riêng, vì vậy README không gắn một ảnh có thể đã lỗi thời.
+- **Biểu ngữ của bot:** **`/botinfo`** hiện không tải hoặc hiển thị banner của bot. Repo cũng không chứa tệp banner bot riêng.
+- **Biểu ngữ máy chủ:** **`/serverinfo`** có thể hiển thị banner của máy chủ chính nếu máy chủ đã thiết lập banner; đây là banner máy chủ, không phải banner bot.
 
-Tên hiển thị và avatar thực tế của tài khoản bot được Discord cung cấp khi bot đăng nhập. Nếu thay avatar trong Discord Developer Portal, lệnh /botinfo sẽ lấy ảnh mới mà không cần thêm ảnh vào repo.
+Tên hiển thị và avatar thực tế của tài khoản bot được Discord cung cấp khi bot đăng nhập. Nếu thay avatar trong Discord Developer Portal, lệnh **`/botinfo`** sẽ lấy ảnh mới mà không cần thêm ảnh vào repo.
 
 ## Tính năng
 
@@ -161,7 +167,7 @@ YUKI_ENABLE_USER_INSTALL=false</code></pre>
 - CLIENT_ID, GUILD_ID và DISCORD_TOKEN là cần thiết để đăng ký lệnh.
 - OWNER_ID và GUILD_ID cũng cần được cấu hình để bộ kiểm soát quyền cho phép lệnh hoạt động đúng.
 - Không commit tệp .env. Repo đã có .gitignore để bỏ qua .env và các tệp môi trường tương tự; riêng .env.example vẫn được giữ trong repo.
-- YUKI_ENABLE_USER_INSTALL đang tắt theo mặc định. Trong mã nguồn hiện tại, chỉ lệnh /ping khai báo hỗ trợ User Install và ngữ cảnh riêng tư; phải bật đúng cài đặt ở Developer Portal trước khi chuyển biến này thành true.
+- YUKI_ENABLE_USER_INSTALL đang tắt theo mặc định. Trong mã nguồn hiện tại, chỉ lệnh **`/ping`** khai báo hỗ trợ User Install và ngữ cảnh riêng tư; phải bật đúng cài đặt ở Developer Portal trước khi chuyển biến này thành true.
 
 ### 6. Kiểm tra, đăng ký lệnh và khởi động
 
@@ -202,30 +208,30 @@ Nếu dùng FadeHost hoặc hosting tương tự, hãy kiểm tra rằng thư m�
 
 ## Các lệnh Slash
 
-Yuki hiện có **5 lệnh công khai** và **4 lệnh riêng tư**. Dùng /list để xem danh sách trực tiếp trong Discord.
+Yuki hiện có **5 lệnh công khai** và **4 lệnh riêng tư**. Dùng **`/list`** để xem danh sách trực tiếp trong Discord.
 
 ### Lệnh công khai
 
 | Lệnh | Tùy chọn | Chức năng |
 |---|---|---|
-| /list | type: command | Hiển thị danh sách lệnh công khai và riêng tư. Phần lệnh riêng tư chỉ liệt kê đầy đủ cho chủ bot. |
-| /list | type: Placeholder | Hiển thị danh sách placeholder được hỗ trợ. |
-| /ping | Không có | Kiểm tra WebSocket Ping và thời gian phản hồi API của Discord. Có thể dùng trong máy chủ và DM theo cấu hình lệnh. |
-| /embed create | name | Tạo Embed Template mới và mở trình chỉnh sửa. |
-| /embed list | Không có | Liệt kê các Embed Template của máy chủ hiện tại. |
-| /embed show | name | Xem trước một Embed Template đã lưu. |
-| /embed test | name | Gửi thử Embed vào kênh hiện tại. |
-| /embed edit | name | Mở lại trình chỉnh sửa cho Embed Template đã có. |
-| /embed delete | name | Xóa Embed Template nếu mẫu không còn được Greet hoặc Leave sử dụng. |
-| /embed field add | name, value, embed, inline tùy chọn | Thêm một trường nội dung vào Embed. |
-| /embed field remove | index, embed | Xóa trường theo số thứ tự bắt đầu từ 1. |
-| /embed field clear | embed | Xóa toàn bộ trường nội dung của Embed. |
-| /set greet msg | message, dm tùy chọn | Lưu nội dung lời chào; có thể bật gửi thêm DM cho thành viên mới. |
-| /set greet channel | channel | Chọn kênh gửi lời chào. |
-| /set leave msg | message | Lưu nội dung lời tạm biệt. |
-| /set leave channel | channel | Chọn kênh gửi lời tạm biệt. |
-| /test greet | Không có | Gửi bản thử lời chào vào kênh Greet đã cấu hình. |
-| /test leave | Không có | Gửi bản thử lời tạm biệt vào kênh Leave đã cấu hình. |
+| **`/list`** | type: command | Hiển thị danh sách lệnh công khai và riêng tư. Phần lệnh riêng tư chỉ liệt kê đầy đủ cho chủ bot. |
+| **`/list`** | type: Placeholder | Hiển thị danh sách placeholder được hỗ trợ. |
+| **`/ping`** | Không có | Kiểm tra WebSocket Ping và thời gian phản hồi API của Discord. Có thể dùng trong máy chủ và DM theo cấu hình lệnh. |
+| **`/embed create`** | name | Tạo Embed Template mới và mở trình chỉnh sửa. |
+| **`/embed list`** | Không có | Liệt kê các Embed Template của máy chủ hiện tại. |
+| **`/embed show`** | name | Xem trước một Embed Template đã lưu. |
+| **`/embed test`** | name | Gửi thử Embed vào kênh hiện tại. |
+| **`/embed edit`** | name | Mở lại trình chỉnh sửa cho Embed Template đã có. |
+| **`/embed delete`** | name | Xóa Embed Template nếu mẫu không còn được Greet hoặc Leave sử dụng. |
+| **`/embed field add`** | name, value, embed, inline tùy chọn | Thêm một trường nội dung vào Embed. |
+| **`/embed field remove`** | index, embed | Xóa trường theo số thứ tự bắt đầu từ 1. |
+| **`/embed field clear`** | embed | Xóa toàn bộ trường nội dung của Embed. |
+| **`/set greet msg`** | message, dm tùy chọn | Lưu nội dung lời chào; có thể bật gửi thêm DM cho thành viên mới. |
+| **`/set greet channel`** | channel | Chọn kênh gửi lời chào. |
+| **`/set leave msg`** | message | Lưu nội dung lời tạm biệt. |
+| **`/set leave channel`** | channel | Chọn kênh gửi lời tạm biệt. |
+| **`/test greet`** | Không có | Gửi bản thử lời chào vào kênh Greet đã cấu hình. |
+| **`/test leave`** | Không có | Gửi bản thử lời tạm biệt vào kênh Leave đã cấu hình. |
 
 Ví dụ cú pháp:
 
@@ -256,18 +262,18 @@ Các lệnh sau chỉ được đăng ký trong máy chủ có ID GUILD_ID, yêu
 
 | Lệnh | Chức năng |
 |---|---|
-| /botinfo | Xem tên, username, ID, avatar, ngày tạo tài khoản, uptime và các role của bot trong máy chủ chính. Không hiển thị banner bot. |
-| /serverinfo | Xem ngày tạo máy chủ, số thành viên, số kênh văn bản, số tin nhắn đã đếm kể từ lần bot khởi động gần nhất; hiển thị icon/banner máy chủ nếu có. |
-| /userinfo | Xem thông tin tài khoản, avatar, ngày tạo, ngày tham gia và role của một thành viên. Bỏ trống tùy chọn user để xem chính mình. |
-| /uptime | Xem thời gian tiến trình Yuki đã hoạt động và thời điểm khởi động. |
+| **`/botinfo`** | Xem tên, username, ID, avatar, ngày tạo tài khoản, uptime và các role của bot trong máy chủ chính. Không hiển thị banner bot. |
+| **`/serverinfo`** | Xem ngày tạo máy chủ, số thành viên, số kênh văn bản, số tin nhắn đã đếm kể từ lần bot khởi động gần nhất; hiển thị icon/banner máy chủ nếu có. |
+| **`/userinfo`** | Xem thông tin tài khoản, avatar, ngày tạo, ngày tham gia và role của một thành viên. Bỏ trống tùy chọn user để xem chính mình. |
+| **`/uptime`** | Xem thời gian tiến trình Yuki đã hoạt động và thời điểm khởi động. |
 
 ### Quyền sử dụng và chế độ hiển thị phản hồi
 
 - **Public command** nghĩa là lệnh được đăng ký toàn cục và có thể dùng trong các máy chủ đã cài Yuki. Nó không có nghĩa mọi phản hồi của lệnh đều công khai.
 - **Private command** chỉ đăng ký tại GUILD_ID, đặt quyền mặc định để ẩn với thành viên thông thường và vẫn kiểm tra OWNER_ID lúc thực thi.
 - Các thao tác quản lý Embed và cấu hình Greet/Leave yêu cầu quyền **Manage Server / Manage Guild** hoặc là chủ bot.
-- Phản hồi của /list, toàn bộ /set greet/leave và /test greet/leave hiện là **công khai**.
-- /embed create và /embed edit đăng trình chỉnh sửa công khai. /embed test gửi Embed thử công khai vào kênh, còn thông báo xác nhận là riêng tư.
+- Phản hồi của **`/list`**, toàn bộ /set greet/leave và **`/test greet`**/leave hiện là **công khai**.
+- **`/embed create`** và **`/embed edit`** đăng trình chỉnh sửa công khai. **`/embed test`** gửi Embed thử công khai vào kênh, còn thông báo xác nhận là riêng tư.
 - Các phản hồi quản lý Embed khác như list/show/delete/field thường là Ephemeral. Lệnh riêng tư luôn được bộ xử lý ép phản hồi Ephemeral.
 
 ## Embed Template
@@ -276,7 +282,7 @@ Embed Template là mẫu Embed lưu theo từng máy chủ và có thể dùng l
 
 ### Tạo và chỉnh sửa
 
-1. Chạy /embed create name:wlc để tạo mẫu tên wlc.
+1. Chạy **`/embed create`** name:wlc để tạo mẫu tên wlc.
 2. Yuki gửi phần giới thiệu, bản xem trước và bốn nút chỉnh sửa.
 3. Chọn nút phù hợp:
    - **Sửa thông tin cơ bản:** tiêu đề, mô tả, mã màu HEX và đường dẫn tiêu đề.
@@ -285,15 +291,15 @@ Embed Template là mẫu Embed lưu theo từng máy chủ và có thể dùng l
    - **Hình ảnh:** thumbnail và ảnh lớn của Embed.
 4. Gửi modal để lưu. Bản xem trước được cập nhật; phần hướng dẫn tạo Embed ban đầu vẫn được giữ lại và một dòng trạng thái lưu mới được cập nhật ở cuối.
 
-Các trường URL chỉ chấp nhận địa chỉ http:// hoặc https://. Có thể dùng placeholder như {user_avatar} hoặc {server_icon} trong các trường URL có hỗ trợ thay thế.
+Các trường URL chỉ chấp nhận địa chỉ http:// hoặc https://. Có thể dùng placeholder như **`{user_avatar}`** hoặc **`{server_icon}`** trong các trường URL có hỗ trợ thay thế.
 
 ### Quản lý Fields
 
 Một Embed có thể có tối đa **25 fields**:
 
-- /embed field add: thêm field với tên, nội dung và tùy chọn hiển thị inline.
-- /embed field remove: xóa field theo thứ tự từ 1.
-- /embed field clear: xóa toàn bộ fields của mẫu.
+- **`/embed field add`**: thêm field với tên, nội dung và tùy chọn hiển thị inline.
+- **`/embed field remove`**: xóa field theo thứ tự từ 1.
+- **`/embed field clear`**: xóa toàn bộ fields của mẫu.
 
 ### Giới hạn và quy tắc
 
@@ -329,7 +335,7 @@ Cần cấu hình cả nội dung và kênh:
 - Khi thành viên mới tham gia, Yuki gửi nội dung vào kênh Greet đã chọn.
 - Nếu bật dm:true, Yuki sẽ cố gửi thêm tin nhắn riêng cho thành viên mới.
 - Discord có thể chặn DM theo cài đặt quyền riêng tư của người nhận; bot sẽ ghi log khi không gửi được DM.
-- Có thể dùng placeholder {dm} trong nội dung làm dấu hiệu bật DM khi không chọn tùy chọn dm. Dấu này được xóa khỏi nội dung hiển thị.
+- Có thể dùng placeholder **`{dm}`** trong nội dung làm dấu hiệu bật DM khi không chọn tùy chọn dm. Dấu này được xóa khỏi nội dung hiển thị.
 - Nếu chọn rõ dm:false, giá trị false được ưu tiên.
 
 ### Leave — thành viên rời máy chủ
@@ -337,12 +343,12 @@ Cần cấu hình cả nội dung và kênh:
 <pre><code>/set leave channel channel:#goodbye
 /set leave msg message:{user} đã rời khỏi {server_name}. {embed:bye}</code></pre>
 
-Leave không hỗ trợ gửi DM vì thành viên đã rời máy chủ. Nếu nội dung Leave có {dm}, Yuki sẽ từ chối lưu cấu hình.
+Leave không hỗ trợ gửi DM vì thành viên đã rời máy chủ. Nếu nội dung Leave có **`{dm}`**, Yuki sẽ từ chối lưu cấu hình.
 
 ### Kiểm thử
 
-- /test greet: dựng và gửi bản thử Greet vào kênh đã cấu hình.
-- /test leave: dựng và gửi bản thử Leave vào kênh đã cấu hình.
+- **`/test greet`**: dựng và gửi bản thử Greet vào kênh đã cấu hình.
+- **`/test leave`**: dựng và gửi bản thử Leave vào kênh đã cấu hình.
 - Bản thử sử dụng người chạy lệnh làm thành viên mẫu.
 - Lệnh kiểm thử **không gửi DM**, kể cả khi cấu hình Greet đã bật DM.
 
@@ -350,60 +356,60 @@ Yuki kiểm tra quyền gửi tin nhắn và Embed Links tại kênh được ch
 
 ## Placeholder
 
-Placeholder là biến có dạng <code>{tên_placeholder}</code>. Yuki thay thế chúng khi dựng nội dung tin nhắn hoặc Embed. Placeholder có thể dùng trong văn bản Embed, fields, thông tin tác giả/chân trang và các URL được hỗ trợ.
+Placeholder là biến có dạng **`{tên_placeholder}`**. Yuki thay thế chúng khi dựng nội dung tin nhắn hoặc Embed. Placeholder có thể dùng trong văn bản Embed, fields, thông tin tác giả/chân trang và các URL được hỗ trợ.
 
 ### Thông tin người dùng
 
 | Placeholder | Chức năng |
 |---|---|
-| <code>{user}</code> | Đề cập thành viên. Trong Leave, biến này hiển thị username in đậm thay vì mention người đã rời. |
-| <code>{user_name}</code> | Username Discord. |
-| <code>{user_tag}</code> | Bí danh tương thích của username. |
-| <code>{username}</code> | Bí danh cũ của username. |
-| <code>{user_id}</code> | ID tài khoản Discord. |
-| <code>{user_avatar}</code> | URL avatar thành viên. |
-| <code>{avatar_user}</code> | Bí danh của <code>{user_avatar}</code>. |
-| <code>{user_nick}</code> | Nickname hoặc tên hiển thị trong máy chủ. |
-| <code>{user_joindate}</code> | Ngày giờ thành viên tham gia máy chủ. |
-| <code>{user_createdate}</code> | Ngày giờ tài khoản Discord được tạo. |
-| <code>{user_displaycolor}</code> | Mã màu HEX hiển thị của thành viên. |
-| <code>{user_boostsince}</code> | Thời điểm thành viên bắt đầu Boost hoặc Không Boost. |
+| **`{user}`** | Đề cập thành viên. Trong Leave, biến này hiển thị username in đậm thay vì mention người đã rời. |
+| **`{user_name}`** | Username Discord. |
+| **`{user_tag}`** | Bí danh tương thích của username. |
+| **`{username}`** | Bí danh cũ của username. |
+| **`{user_id}`** | ID tài khoản Discord. |
+| **`{user_avatar}`** | URL avatar thành viên. |
+| **`{avatar_user}`** | Bí danh của **`{user_avatar}`**. |
+| **`{user_nick}`** | Nickname hoặc tên hiển thị trong máy chủ. |
+| **`{user_joindate}`** | Ngày giờ thành viên tham gia máy chủ. |
+| **`{user_createdate}`** | Ngày giờ tài khoản Discord được tạo. |
+| **`{user_displaycolor}`** | Mã màu HEX hiển thị của thành viên. |
+| **`{user_boostsince}`** | Thời điểm thành viên bắt đầu Boost hoặc Không Boost. |
 
 ### Thông tin máy chủ
 
 | Placeholder | Chức năng |
 |---|---|
-| <code>{server_name}</code> | Tên máy chủ Discord. |
-| <code>{server}</code> | Bí danh của <code>{server_name}</code>. |
-| <code>{server_id}</code> | ID máy chủ. |
-| <code>{server_icon}</code> | URL biểu tượng máy chủ. |
-| <code>{avatar_server}</code> | Bí danh của <code>{server_icon}</code>. |
-| <code>{server_membercount}</code> | Tổng số thành viên hiện tại. |
-| <code>{server_membercount_ordinal}</code> | Số thứ tự thành viên hiện tại, ví dụ thứ 120. |
-| <code>{server_rolecount}</code> | Số lượng role có trong cache của bot. |
-| <code>{server_channelcount}</code> | Số lượng channel có trong cache của bot. |
-| <code>{server_owner}</code> | Đề cập chủ máy chủ. |
-| <code>{server_owner_id}</code> | ID chủ máy chủ. |
-| <code>{server_createdate}</code> | Ngày giờ máy chủ được tạo. |
-| <code>{server_boostlevel}</code> | Cấp độ Boost của máy chủ. |
-| <code>{server_boostcount}</code> | Số lượt Boost của máy chủ. |
+| **`{server_name}`** | Tên máy chủ Discord. |
+| **`{server}`** | Bí danh của **`{server_name}`**. |
+| **`{server_id}`** | ID máy chủ. |
+| **`{server_icon}`** | URL biểu tượng máy chủ. |
+| **`{avatar_server}`** | Bí danh của **`{server_icon}`**. |
+| **`{server_membercount}`** | Tổng số thành viên hiện tại. |
+| **`{server_membercount_ordinal}`** | Số thứ tự thành viên hiện tại, ví dụ thứ 120. |
+| **`{server_rolecount}`** | Số lượng role có trong cache của bot. |
+| **`{server_channelcount}`** | Số lượng channel có trong cache của bot. |
+| **`{server_owner}`** | Đề cập chủ máy chủ. |
+| **`{server_owner_id}`** | ID chủ máy chủ. |
+| **`{server_createdate}`** | Ngày giờ máy chủ được tạo. |
+| **`{server_boostlevel}`** | Cấp độ Boost của máy chủ. |
+| **`{server_boostcount}`** | Số lượt Boost của máy chủ. |
 
 ### Ngày và giờ
 
 | Placeholder | Chức năng |
 |---|---|
-| <code>{date}</code> | Ngày hiện tại theo múi giờ Việt Nam. |
-| <code>{time}</code> | Giờ hiện tại theo múi giờ Việt Nam. |
-| <code>{datetime}</code> | Ngày và giờ hiện tại theo múi giờ Việt Nam. |
-| <code>{newline}</code> | Tạo dòng mới trong nội dung. |
+| **`{date}`** | Ngày hiện tại theo múi giờ Việt Nam. |
+| **`{time}`** | Giờ hiện tại theo múi giờ Việt Nam. |
+| **`{datetime}`** | Ngày và giờ hiện tại theo múi giờ Việt Nam. |
+| **`{newline}`** | Tạo dòng mới trong nội dung. |
 
 ### Placeholder đặc biệt và bí danh
 
 | Cú pháp | Chức năng |
 |---|---|
-| <code>{embed:tên_mẫu}</code> | Chèn Embed Template đã lưu, ví dụ <code>{embed:wlc}</code>. |
-| <code>{dm}</code> | Dấu hiệu bật gửi DM bổ sung trong Greet khi không chỉ định tùy chọn dm; không hiển thị trong tin nhắn. |
-| <code>{memberCount}</code> | Bí danh tương thích của số lượng thành viên, tương đương <code>{server_membercount}</code>. |
+| **`{embed:tên_mẫu}`** | Chèn Embed Template đã lưu, ví dụ **`{embed:wlc}`**. |
+| **`{dm}`** | Dấu hiệu bật gửi DM bổ sung trong Greet khi không chỉ định tùy chọn dm; không hiển thị trong tin nhắn. |
+| **`{memberCount}`** | Bí danh tương thích của số lượng thành viên, tương đương **`{server_membercount}`**. |
 
 Ngày giờ được định dạng theo locale tiếng Việt và múi giờ <code>Asia/Ho_Chi_Minh</code> (UTC+7). Các placeholder không được nhận diện sẽ được giữ nguyên dưới dạng văn bản.
 
@@ -423,7 +429,7 @@ Mặc định, hai tệp nằm ở:
 
 Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yuki ghi ra tệp tạm rồi đổi tên để giảm nguy cơ làm hỏng tệp đang lưu. Dữ liệu được giữ qua lần khởi động lại nếu YUKI_DATA_DIR trỏ đến persistent volume. Repo không chứa dữ liệu máy chủ thật.
 
-**Lưu ý:** bộ đếm tin nhắn trong /serverinfo chỉ nằm trong bộ nhớ tiến trình. Số đếm bắt đầu lại từ 0 sau khi bot khởi động lại; đây không phải thống kê lịch sử của Discord.
+**Lưu ý:** bộ đếm tin nhắn trong **`/serverinfo`** chỉ nằm trong bộ nhớ tiến trình. Số đếm bắt đầu lại từ 0 sau khi bot khởi động lại; đây không phải thống kê lịch sử của Discord.
 
 ## Cấu trúc mã nguồn
 
@@ -496,12 +502,12 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 | embed/embed.js | Định nghĩa các lệnh /embed: tạo, liệt kê, xem trước, thử, sửa, xóa và quản lý fields. |
 | embed/set.js | Định nghĩa /set greet và /set leave; xác thực nội dung, Embed tham chiếu, kênh và quyền gửi. |
 | general/botinfo.js | Lệnh riêng tư xem thông tin Bot, avatar và uptime. |
-| general/list.js | Lệnh /list, liệt kê Slash Commands hoặc Placeholder. |
+| general/list.js | Lệnh **`/list`**, liệt kê Slash Commands hoặc Placeholder. |
 | general/ping.js | Đo WebSocket Ping và API Response. |
 | general/serverinfo.js | Thông tin máy chủ, kênh, bộ đếm tin nhắn từ lần khởi động hiện tại và ảnh máy chủ nếu có. |
 | general/uptime.js | Hiển thị thời gian hoạt động của tiến trình. |
 | general/userinfo.js | Xem thông tin tài khoản và thành viên trong máy chủ. |
-| greeting/test.js | Định nghĩa /test greet và /test leave; gửi bản thử vào kênh đã cấu hình. |
+| greeting/test.js | Định nghĩa **`/test greet`** và **`/test leave`**; gửi bản thử vào kênh đã cấu hình. |
 
 #### Thành phần tương tác — src/components/
 
@@ -543,7 +549,7 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 | Tệp | Chức năng |
 |---|---|
 | scripts/check.js | Chạy Node.js syntax check trên các tệp JavaScript trong dự án. |
-| scripts/check-commands.js | Kiểm tra lệnh trùng tên, visibility, quyền owner, kiểu cấu hình, thứ tự option bắt buộc và cấu trúc Choice của /list. |
+| scripts/check-commands.js | Kiểm tra lệnh trùng tên, visibility, quyền owner, kiểu cấu hình, thứ tự option bắt buộc và cấu trúc Choice của **`/list`**. |
 | scripts/check-embed-system.js | Kiểm tra lưu trữ Embed, fields, placeholder, timestamp, URL, Embed Editor và luồng Greet. |
 | .github/workflows/ci.yml | Tự chạy npm install và npm run check khi push lên main hoặc tạo Pull Request vào main. |
 
@@ -572,9 +578,9 @@ CI kiểm tra cú pháp và một số hành vi chính, nhưng **không thay th�
 | Discord báo Missing Access | Kiểm tra bot đã được cài vào đúng máy chủ, scopes bot / applications.commands và quyền tại kênh. |
 | Greet/Leave không chạy | Kiểm tra Server Members Intent, channel đã cấu hình, nội dung đã lưu và quyền View Channels / Send Messages / Embed Links. |
 | Greet không gửi DM | Người nhận có thể chặn DM từ thành viên server; xem log của bot. |
-| Không lưu được {embed:name} | Kiểm tra mẫu bằng /embed list, tên phải chính xác và mẫu phải tồn tại trong cùng máy chủ. |
+| Không lưu được {embed:name} | Kiểm tra mẫu bằng **`/embed list`**, tên phải chính xác và mẫu phải tồn tại trong cùng máy chủ. |
 | Embed không hiện ảnh | Kiểm tra URL là HTTP(S), ảnh truy cập được và placeholder URL được viết đúng. |
-| Số tin nhắn trong /serverinfo thấp hoặc về 0 | Bộ đếm chỉ bắt đầu từ lúc tiến trình hiện tại chạy, không lấy được lịch sử trước đó. |
+| Số tin nhắn trong **`/serverinfo`** thấp hoặc về 0 | Bộ đếm chỉ bắt đầu từ lúc tiến trình hiện tại chạy, không lấy được lịch sử trước đó. |
 | Dữ liệu mất sau redeploy | Kiểm tra YUKI_DATA_DIR có trỏ vào persistent volume hay không. |
 
 ## Bảo mật
