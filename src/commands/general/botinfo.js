@@ -4,7 +4,7 @@ const { formatDuration } = require("../../utils/formatDuration");
 module.exports = {
   visibility: "private",
   ownerOnly: true,
-  dmEnabled: true,
+  dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("botinfo")
     .setDescription("Xem thông tin và trạng thái hoạt động của Yuki."),

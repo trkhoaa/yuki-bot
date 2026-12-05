@@ -3,7 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require("discord.js")
 module.exports = {
   visibility: "private",
   ownerOnly: true,
-  dmEnabled: true,
+  dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("serverinfo")
     .setDescription("Xem thông tin server và thống kê kênh."),

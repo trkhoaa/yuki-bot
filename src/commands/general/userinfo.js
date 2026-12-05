@@ -3,7 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 module.exports = {
   visibility: "private",
   ownerOnly: true,
-  dmEnabled: true,
+  dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("userinfo")
     .setDescription("Xem thông tin một người dùng và thành viên server.")

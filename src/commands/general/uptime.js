@@ -4,7 +4,7 @@ const { formatDuration } = require("../../utils/formatDuration");
 module.exports = {
   visibility: "private",
   ownerOnly: true,
-  dmEnabled: true,
+  dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("uptime")
     .setDescription("Xem thời gian Yuki đã hoạt động kể từ lần khởi động gần nhất."),
