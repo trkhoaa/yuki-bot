@@ -99,16 +99,12 @@ function buildPatch(interaction, action) {
     const description = getField(interaction, "description");
     const colorInput = getField(interaction, "color").replace(/^#/, "");
     const url = getField(interaction, "url");
-    const timestampInput = getField(interaction, "timestamp").toLowerCase();
 
     if (!/^[0-9a-fA-F]{6}$/.test(colorInput)) {
       return { ok: false, message: "Mã màu không hợp lệ. Hãy nhập đủ 6 ký tự HEX, ví dụ #829A86." };
     }
     if (!isUrlTemplateValid(url)) {
       return { ok: false, message: "Đường dẫn tiêu đề phải là URL http:// hoặc https:// hợp lệ." };
-    }
-    if (!["true", "false"].includes(timestampInput)) {
-      return { ok: false, message: "Dấu thời gian chỉ nhận true hoặc false." };
     }
 
     return {
@@ -118,7 +114,6 @@ function buildPatch(interaction, action) {
         description,
         color: Number.parseInt(colorInput, 16),
         url,
-        timestamp: timestampInput === "true"
       }
     };
   }
@@ -140,9 +135,20 @@ function buildPatch(interaction, action) {
   if (action === "footer") {
     const text = getField(interaction, "footerText");
     const iconUrl = getField(interaction, "footerIcon");
+    const timestampInput = getField(interaction, "timestamp").toLowerCase();
 
     if (!isUrlTemplateValid(iconUrl)) return { ok: false, message: "Đường dẫn biểu tượng chân trang phải là URL hợp lệ." };
-    return { ok: true, patch: { footer: text ? { text, iconUrl } : null } };
+    if (!["true", "false"].includes(timestampInput)) {
+      return { ok: false, message: "Dấu thời gian chỉ nhận true hoặc false." };
+    }
+
+    return {
+      ok: true,
+      patch: {
+        footer: text ? { text, iconUrl } : null,
+        timestamp: timestampInput === "true"
+      }
+    };
   }
 
   if (action === "images") {

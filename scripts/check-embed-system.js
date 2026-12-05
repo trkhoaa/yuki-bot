@@ -27,7 +27,7 @@ try {
   assert.equal(editorRows[1].components.length, 3);
   assert.equal(editorRows[0].components[0].label, "Sửa thông tin cơ bản (màu / tiêu đề / nội dung)");
 
-  const originalEditorText = "Đã tạo Embed với tên wlc.\\n• Có thể gọi lại bằng {embed:wlc}.\\n• Dùng /set greet msg để cấu hình lời chào.";
+  const originalEditorText = "Đã tạo Embed với tên wlc.\n• Có thể gọi lại bằng {embed:wlc}.\n• Dùng /set greet msg để cấu hình lời chào.";
   const firstSaveText = appendSavedStatus(originalEditorText, "wlc");
   const secondSaveText = appendSavedStatus(firstSaveText, "wlc");
   assert.ok(secondSaveText.startsWith(originalEditorText));
