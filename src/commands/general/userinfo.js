@@ -1,22 +1,25 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 
 module.exports = {
-  ownerOnly: true,
+  ownerOnly: false,
+  dmEnabled: true,
   data: new SlashCommandBuilder()
     .setName("userinfo")
-    .setDescription("Xem thông tin một thành viên trong server.")
+    .setDescription("Xem thông tin một người dùng và thành viên server.")
     .addUserOption((option) =>
       option.setName("user")
-        .setDescription("Thành viên muốn xem thông tin.")
+        .setDescription("Người dùng muốn xem thông tin.")
         .setRequired(false)
     ),
-  async execute(interaction) {
+  async execute(interaction, client) {
     const user = interaction.options.getUser("user") || interaction.user;
-    const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+    const guildId = process.env.GUILD_ID;
+    const guild = interaction.guild || await client.guilds.fetch(guildId);
+    const member = await guild.members.fetch(user.id).catch(() => null);
 
     const embed = new EmbedBuilder()
       .setColor(0x829A86)
-      .setTitle("Thông tin thành viên")
+      .setTitle("Thông tin người dùng")
       .setThumbnail(user.displayAvatarURL({ size: 512 }))
       .addFields(
         { name: "Tên hiển thị", value: user.globalName || user.username, inline: true },
@@ -35,7 +38,7 @@ module.exports = {
       });
 
       const roles = member.roles.cache
-        .filter((role) => role.id !== interaction.guild.id)
+        .filter((role) => role.id !== guild.id)
         .sort((a, b) => b.position - a.position)
         .map((role) => role.toString());
 
@@ -51,11 +54,11 @@ module.exports = {
     } else {
       embed.addFields({
         name: "Trạng thái trong server",
-        value: "Không tìm thấy thành viên này trong server.",
+        value: "Không tìm thấy người dùng này trong server được cấu hình.",
         inline: false
       });
     }
 
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply({ embeds: [embed] });
   }
 };
