@@ -69,14 +69,20 @@ function createCommandPolicy(commands, configPath = CONFIG_PATH) {
   const invalidPaths = new Set();
   const warnings = [];
 
-  if (!fs.existsSync(configPath)) {
-    throw new Error("[CommandPolicy] Missing configuration file: " + configPath);
-  }
-
-  const lines = fs.readFileSync(configPath, "utf8").split(/\r?\n/);
-
   function warn(lineNumber, message) {
     warnings.push("Line " + lineNumber + ": " + message);
+  }
+
+  let lines = [];
+  try {
+    lines = fs.readFileSync(configPath, "utf8").split(/\r?\n/);
+  } catch (error) {
+    const reason = error && error.code === "ENOENT"
+      ? "Configuration file is missing"
+      : "Configuration file could not be read";
+    const warning = reason + "; all commands use the public/public default. " + configPath;
+    warnings.push(warning);
+    console.warn("[CommandPolicy] " + warning);
   }
 
   for (let i = 0; i < lines.length; i += 1) {
@@ -171,7 +177,7 @@ function createCommandPolicy(commands, configPath = CONFIG_PATH) {
 
   function getExecutablePaths(command) {
     const name = String(command?.data?.name || "").toLowerCase();
-    return [...(routesByCommand.get(name) || ["/" + name])];
+    return [...(index.routesByCommand.get(name) || ["/" + name])];
   }
 
   function isEntireCommandPrivate(command) {

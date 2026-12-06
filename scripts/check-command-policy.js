@@ -81,7 +81,18 @@ try {
   assert.equal(policy.isEntireCommandPrivate(pingCommand), false);
   assert.ok(policy.warnings.length >= 4);
 
-  console.log("[Check] Command policy defaults, inheritance, child overrides and invalid lines passed.");
+  const missingConfigPath = path.join(temporaryDirectory, "missing-settings.txt");
+  const fallbackPolicy = createCommandPolicy(commands, missingConfigPath);
+  assert.deepEqual(fallbackPolicy.resolve("/embed create"), {
+    access: "public",
+    response: "public"
+  });
+  assert.deepEqual(fallbackPolicy.resolve("/ping"), {
+    access: "public",
+    response: "public"
+  });
+
+  console.log("[Check] Command policy defaults, inheritance, child overrides, invalid lines and missing-file fallback passed.");
 } finally {
   fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 }
