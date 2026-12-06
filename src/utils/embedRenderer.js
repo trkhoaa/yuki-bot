@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require("discord.js");
 const { getEmbed } = require("./embedStore");
+const { YUKI_EMBED_COLOR } = require("./theme");
 
 const EMBED_REFERENCE_PATTERN = /\{embed:([a-z0-9_-]{1,20})\}/gi;
 
@@ -105,7 +106,7 @@ function buildEmbed(template, guild, member, kind = "greet", now = new Date()) {
   const title = replacePlaceholders(template.title, guild, member, kind, now);
   const description = replacePlaceholders(template.description, guild, member, kind, now);
   const color = Number.isInteger(template.color) && template.color >= 0 && template.color <= 0xffffff
-    ? template.color : 0x829A86;
+    ? template.color : YUKI_EMBED_COLOR;
 
   embed.setColor(color);
   if (title) embed.setTitle(title.slice(0, 256));

@@ -8,8 +8,6 @@ function canManageGuild(interaction) {
 }
 
 module.exports = {
-  visibility: "public",
-  ephemeralReplies: false,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("test")

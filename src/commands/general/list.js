@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { YUKI_EMBED_COLOR } = require("../../utils/theme");
 const { getPlaceholderValues } = require("../../utils/embedRenderer");
 
 const PLACEHOLDER_GROUPS = [
@@ -94,8 +95,6 @@ function flattenCommandOptions(command) {
 }
 
 module.exports = {
-  visibility: "public",
-  ephemeralReplies: false,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("list")
@@ -115,15 +114,14 @@ module.exports = {
 
     if (mode === "command") {
       const isOwner = interaction.user.id === process.env.OWNER_ID;
-      const publicCommands = [...client.commands.values()]
-        .filter((command) => command.visibility === "public")
-        .flatMap(flattenCommandOptions)
+      const commandEntries = [...client.commands.values()].flatMap(flattenCommandOptions);
+      const publicCommands = commandEntries
+        .filter((command) => client.commandPolicy.resolve(command.name).access === "public")
         .sort((a, b) => a.name.localeCompare(b.name));
 
       const privateCommands = isOwner
-        ? [...client.commands.values()]
-          .filter((command) => command.visibility === "private")
-          .flatMap(flattenCommandOptions)
+        ? commandEntries
+          .filter((command) => client.commandPolicy.resolve(command.name).access === "private")
           .sort((a, b) => a.name.localeCompare(b.name))
         : [];
 
@@ -137,7 +135,7 @@ module.exports = {
         : "Danh sách lệnh riêng tư chỉ hiển thị đầy đủ với chủ bot.";
 
       const embed = new EmbedBuilder()
-        .setColor(0x829A86)
+        .setColor(YUKI_EMBED_COLOR)
         .setTitle("Yuki | Danh sách lệnh")
         .setDescription(
           "**1. LỆNH CÔNG KHAI**\n"
@@ -195,7 +193,7 @@ module.exports = {
       });
 
       const embed = new EmbedBuilder()
-        .setColor(0x829A86)
+        .setColor(YUKI_EMBED_COLOR)
         .setTitle("Yuki | Danh sách Placeholder")
         .setDescription(
           "Các biến được thay thế khi Yuki dựng nội dung tin nhắn hoặc Embed.\n\n"

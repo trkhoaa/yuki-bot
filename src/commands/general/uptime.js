@@ -1,9 +1,8 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { YUKI_EMBED_COLOR } = require("../../utils/theme");
 const { formatDuration } = require("../../utils/formatDuration");
 
 module.exports = {
-  visibility: "private",
-  ownerOnly: true,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("uptime")
@@ -12,7 +11,7 @@ module.exports = {
     const uptime = Math.max(0, client.uptime || 0);
     const startedAt = Date.now() - uptime;
     const embed = new EmbedBuilder()
-      .setColor(0x829A86)
+      .setColor(YUKI_EMBED_COLOR)
       .setTitle("Yuki | Uptime")
       .addFields(
         { name: "Thời gian hoạt động", value: formatDuration(uptime), inline: false },

@@ -4,9 +4,10 @@ const {
   ButtonStyle
 } = require("discord.js");
 
-function buildEmbedEditorComponents(guildId, userId, name) {
+function buildEmbedEditorComponents(guildId, userId, name, sourceCommand = "create") {
+  const source = ["create", "edit", "parent"].includes(sourceCommand) ? sourceCommand : "create";
   const makeButton = (action, label, style) => new ButtonBuilder()
-    .setCustomId("embed:" + action + ":" + guildId + ":" + userId + ":" + name)
+    .setCustomId("embed:" + action + ":" + guildId + ":" + userId + ":" + name + ":" + source)
     .setLabel(label)
     .setStyle(style);
 

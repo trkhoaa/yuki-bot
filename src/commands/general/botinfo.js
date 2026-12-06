@@ -1,9 +1,8 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { YUKI_EMBED_COLOR } = require("../../utils/theme");
 const { formatDuration } = require("../../utils/formatDuration");
 
 module.exports = {
-  visibility: "private",
-  ownerOnly: true,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("botinfo")
@@ -21,7 +20,7 @@ module.exports = {
       : [];
 
     const embed = new EmbedBuilder()
-      .setColor(0x829A86)
+      .setColor(YUKI_EMBED_COLOR)
       .setTitle("Yuki | Thông tin Bot")
       .setThumbnail(botUser.displayAvatarURL({ size: 512 }))
       .addFields(

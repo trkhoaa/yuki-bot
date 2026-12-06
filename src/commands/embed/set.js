@@ -84,8 +84,6 @@ function buildGreetingGroup(group, kind) {
 }
 
 module.exports = {
-  visibility: "public",
-  ephemeralReplies: false,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("set")

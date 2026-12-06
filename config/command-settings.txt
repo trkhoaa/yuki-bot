@@ -1,0 +1,18 @@
+# YUKI COMMAND SETTINGS
+#
+# Default for every unlisted command path:
+#   public command + public response
+#
+# pr = only the Yuki owner can use the command
+# em = Ephemeral response (only the invoking user can see it)
+# pm = Public response (visible in the channel)
+#
+# Combine settings with "~", for example: pr~em /userinfo
+# A child path overrides the nearest parent path as a complete setting.
+# A bare path such as /embed list resets that path to public + public.
+#
+# These entries preserve the current private information commands.
+pr~em /userinfo
+pr~em /serverinfo
+pr~em /botinfo
+pr~em /uptime

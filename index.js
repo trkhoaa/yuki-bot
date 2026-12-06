@@ -4,6 +4,7 @@ const { Client, GatewayIntentBits, Collection } = require("discord.js");
 const { loadCommands } = require("./src/handlers/loadCommands");
 const { loadComponents } = require("./src/handlers/loadComponents");
 const { registerEvents } = require("./src/handlers/registerEvents");
+const { createCommandPolicy } = require("./src/utils/commandPolicy");
 
 const token = process.env.DISCORD_TOKEN;
 if (!token) {
@@ -28,6 +29,7 @@ client.messageCountsSinceStartup = new Map();
 
 try {
   loadCommands(client);
+  client.commandPolicy = createCommandPolicy(client.commands);
   loadComponents(client);
   registerEvents(client);
 } catch (error) {

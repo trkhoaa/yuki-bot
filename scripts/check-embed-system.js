@@ -35,6 +35,7 @@ try {
 
   const created = embedStore.createEmbed(guildId, "wlc", userId);
   assert.equal(created.ok, true);
+  assert.equal(created.template.color, require("../src/utils/theme").YUKI_EMBED_COLOR);
   assert.equal(embedStore.createEmbed(guildId, "wlc", userId).reason, "already-exists");
 
   const guild = {

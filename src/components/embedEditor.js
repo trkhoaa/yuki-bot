@@ -19,12 +19,14 @@ function canEdit(interaction, createdBy) {
 
 function parseCustomId(customId) {
   const parts = customId.split(":");
-  if (parts.length !== 5) return null;
+  if (parts.length !== 5 && parts.length !== 6) return null;
 
-  const [prefix, action, guildId, userId, name] = parts;
+  const [prefix, action, guildId, userId, name, rawSource] = parts;
   if (!["embed", "embedmodal"].includes(prefix)) return null;
   if (!["basic", "author", "footer", "images"].includes(action)) return null;
-  return { prefix, action, guildId, userId, name };
+  const source = rawSource || "parent";
+  if (!["create", "edit", "parent"].includes(source)) return null;
+  return { prefix, action, guildId, userId, name, source };
 }
 
 function makeInput(customId, label, value, style, maxLength, placeholder) {
@@ -51,14 +53,14 @@ function buildModal(action, context, template) {
   };
 
   const modal = new ModalBuilder()
-    .setCustomId("embedmodal:" + action + ":" + context.guildId + ":" + context.userId + ":" + context.name)
+    .setCustomId("embedmodal:" + action + ":" + context.guildId + ":" + context.userId + ":" + context.name + ":" + context.source)
     .setTitle(titles[action]);
 
   if (action === "basic") {
     modal.addComponents(
       makeInput("title", "Tiêu đề", template.title, TextInputStyle.Short, 256, "Tên tiêu đề của Embed"),
       makeInput("description", "Nội dung", template.description, TextInputStyle.Paragraph, 4000, "Nội dung chính của Embed"),
-      makeInput("color", "Màu HEX", "#" + Number(template.color).toString(16).padStart(6, "0"), TextInputStyle.Short, 7, "Ví dụ: #829A86"),
+      makeInput("color", "Màu HEX", "#" + Number(template.color).toString(16).padStart(6, "0"), TextInputStyle.Short, 7, "Ví dụ: #3498DB"),
       makeInput("url", "Đường dẫn tiêu đề", template.url, TextInputStyle.Short, 400, "Để trống nếu không cần liên kết")
     );
   } else if (action === "author") {
@@ -101,7 +103,7 @@ function buildPatch(interaction, action) {
     const url = getField(interaction, "url");
 
     if (!/^[0-9a-fA-F]{6}$/.test(colorInput)) {
-      return { ok: false, message: "Mã màu không hợp lệ. Hãy nhập đủ 6 ký tự HEX, ví dụ #829A86." };
+      return { ok: false, message: "Mã màu không hợp lệ. Hãy nhập đủ 6 ký tự HEX, ví dụ #3498DB." };
     }
     if (!isUrlTemplateValid(url)) {
       return { ok: false, message: "Đường dẫn tiêu đề phải là URL http:// hoặc https:// hợp lệ." };
@@ -165,7 +167,11 @@ function buildPatch(interaction, action) {
 
 module.exports = {
   customIdPrefix: "embed",
-  visibility: "public",
+  getPolicyPath(interaction) {
+    const context = parseCustomId(interaction.customId);
+    if (!context || context.source === "parent") return "/embed";
+    return "/embed " + context.source;
+  },
   async execute(interaction) {
     const context = parseCustomId(interaction.customId);
     if (!context || !interaction.inGuild() || interaction.guildId !== context.guildId) {
@@ -207,7 +213,7 @@ module.exports = {
     await interaction.update({
       content: updatedContent,
       embeds: [preview],
-      components: buildEmbedEditorComponents(context.guildId, context.userId, context.name)
+      components: buildEmbedEditorComponents(context.guildId, context.userId, context.name, context.source)
     });
   }
 };

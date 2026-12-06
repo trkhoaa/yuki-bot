@@ -1,11 +1,10 @@
 const path = require("node:path");
 const { getJavaScriptFiles } = require("../src/handlers/loadCommands");
+const { createCommandPolicy } = require("../src/utils/commandPolicy");
 
 const commandsDirectory = path.join(__dirname, "..", "src", "commands");
 const files = getJavaScriptFiles(commandsDirectory);
 const names = new Set();
-let publicCount = 0;
-let privateCount = 0;
 
 function assertRequiredOptionsComeFirst(options, location) {
   if (!Array.isArray(options)) return;
@@ -41,20 +40,8 @@ for (const file of files) {
   if (names.has(name)) throw new Error("Duplicate command name: " + name);
   names.add(name);
 
-  if (!["public", "private"].includes(command.visibility)) {
-    throw new Error("Command must explicitly declare public or private visibility: " + name);
-  }
-  if (command.visibility === "private" && command.ownerOnly !== true) {
-    throw new Error("Private command must enable ownerOnly: " + name);
-  }
-  if (command.visibility === "public" && command.ownerOnly === true) {
-    throw new Error("Public command cannot be ownerOnly: " + name);
-  }
   if (command.dmEnabled !== undefined && typeof command.dmEnabled !== "boolean") {
     throw new Error("dmEnabled must be a boolean: " + name);
-  }
-  if (command.ephemeralReplies !== undefined && typeof command.ephemeralReplies !== "boolean") {
-    throw new Error("ephemeralReplies must be a boolean: " + name);
   }
 
   const payload = command.data.toJSON();
@@ -75,14 +62,27 @@ for (const file of files) {
     }
   }
 
-  if (["list", "set", "test"].includes(name) && command.ephemeralReplies !== false) {
-    throw new Error("/" + name + " must declare public interaction replies.");
-  }
-
-  if (command.visibility === "public") publicCount += 1;
-  else privateCount += 1;
 }
 
 if (files.length === 0) throw new Error("No command files were found.");
-console.log("[Check] " + files.length + " commands validated (" + publicCount + " public, " + privateCount + " private).");
+
+const commandMap = new Map();
+for (const file of files) {
+  const command = require(file);
+  commandMap.set(command.data.name, command);
+}
+const commandPolicy = createCommandPolicy(commandMap);
+let publicRouteCount = 0;
+let privateRouteCount = 0;
+for (const command of commandMap.values()) {
+  for (const route of commandPolicy.getExecutablePaths(command)) {
+    if (commandPolicy.resolve(route).access === "private") privateRouteCount += 1;
+    else publicRouteCount += 1;
+  }
+}
+console.log(
+  "[Check] " + files.length + " command modules validated ("
+  + publicRouteCount + " public route(s), "
+  + privateRouteCount + " private route(s))."
+);
 console.log("[Check] Required slash-command options precede optional options in every command.");
