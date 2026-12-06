@@ -1,18 +1,26 @@
-# YUKI COMMAND SETTINGS
-#
-# Default for every unlisted command path:
-#   public command + public response
-#
-# pr = only the Yuki owner can use the command
-# em = Ephemeral response (only the invoking user can see it)
-# pm = Public response (visible in the channel)
-#
-# Combine settings with "~", for example: pr~em /userinfo
-# A child path overrides the nearest parent path as a complete setting.
-# A bare path such as /embed list resets that path to public + public.
-#
-# These entries preserve the current private information commands.
+# CÀI ĐẶT LỆNH YUKI
+# Mặc định cho mọi đường dẫn lệnh không được liệt kê:
+# lệnh công khai + phản hồi công khai
+# pr = chỉ chủ sở hữu Yuki mới có thể sử dụng lệnh
+
+# em = Phản hồi tạm thời (chỉ người dùng gọi mới có thể nhìn thấy nó)
+
+# pm = Phản hồi công khai (có thể nhìn thấy trong kênh)
+# Kết hợp cài đặt với "~", ví dụ: pr~em /userinfo
+
+# Đường dẫn con ghi đè đường dẫn gốc gần nhất như một cài đặt hoàn chỉnh.
+# Một đường dẫn trống như /nhúng danh sách đặt lại đường dẫn đó thành công khai + công khai.
+
+# Cài đặt hiện tại
 pr~em /userinfo
 pr~em /serverinfo
 pr~em /botinfo
 pr~em /uptime
+pr~em /ping
+pr~pm /embed
+pr~pm /set greet msg
+pr~pm /set greet channel
+pr~pm /set leave msg
+pr~pm /set leave channel
+pr~pm /test greet
+pr~pm /test leave
