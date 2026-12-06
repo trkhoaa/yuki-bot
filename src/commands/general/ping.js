@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { YUKI_EMBED_COLOR } = require("../../utils/theme");
 
 module.exports = {
-  visibility: "public",
   dmEnabled: true,
   userInstallEnabled: true,
   privateChannelEnabled: true,
@@ -14,7 +14,7 @@ module.exports = {
     const apiLatency = Date.now() - startedAt;
     const gatewayLatency = Math.round(client.ws.ping);
     const embed = new EmbedBuilder()
-      .setColor(0x829A86)
+      .setColor(YUKI_EMBED_COLOR)
       .setTitle("Yuki | Pong!")
       .addFields(
         { name: "WebSocket Ping", value: gatewayLatency >= 0 ? gatewayLatency + " ms" : "Chưa có dữ liệu", inline: true },

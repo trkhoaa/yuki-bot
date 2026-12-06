@@ -1,8 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { YUKI_EMBED_COLOR } = require("../../utils/theme");
 
 module.exports = {
-  visibility: "private",
-  ownerOnly: true,
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("userinfo")
@@ -19,7 +18,7 @@ module.exports = {
     const member = await guild.members.fetch(user.id).catch(() => null);
 
     const embed = new EmbedBuilder()
-      .setColor(0x829A86)
+      .setColor(YUKI_EMBED_COLOR)
       .setTitle("Thông tin người dùng")
       .setThumbnail(user.displayAvatarURL({ size: 512 }))
       .addFields(

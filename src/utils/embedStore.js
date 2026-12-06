@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { YUKI_EMBED_COLOR } = require("./theme");
 
 const dataDirectory = process.env.YUKI_DATA_DIR || "/data/yuki";
 const storePath = path.join(dataDirectory, "embeds.json");
@@ -55,7 +56,7 @@ function createEmbed(guildId, value, createdBy) {
     updatedAt: now,
     title: "Embed: " + name,
     description: "Đây là bản xem trước. Hãy dùng các nút bên dưới để chỉnh sửa.",
-    color: 0x829A86,
+    color: YUKI_EMBED_COLOR,
     url: "",
     timestamp: false,
     author: null,

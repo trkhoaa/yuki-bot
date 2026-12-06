@@ -3,6 +3,7 @@ const {
   EmbedBuilder,
   PermissionFlagsBits
 } = require("discord.js");
+const { YUKI_EMBED_COLOR } = require("../../utils/theme");
 const {
   listEmbeds,
   getEmbed,
@@ -46,7 +47,6 @@ function buildPreview(template, interaction) {
 }
 
 module.exports = {
-  visibility: "public",
   dmEnabled: false,
   data: new SlashCommandBuilder()
     .setName("embed")
@@ -205,7 +205,7 @@ module.exports = {
     if (subcommand === "list") {
       const templates = listEmbeds(interaction.guildId);
       const embed = new EmbedBuilder()
-        .setColor(0x829A86)
+        .setColor(YUKI_EMBED_COLOR)
         .setTitle("Yuki | Danh sách mẫu Embed")
         .setFooter({ text: templates.length + " / 100 mẫu Embed" });
 
@@ -264,7 +264,8 @@ module.exports = {
         components: require("../../utils/embedEditorUi").buildEmbedEditorComponents(
           interaction.guildId,
           interaction.user.id,
-          name
+          name,
+          "create"
         )
       });
       return;
@@ -317,7 +318,8 @@ module.exports = {
         components: require("../../utils/embedEditorUi").buildEmbedEditorComponents(
           interaction.guildId,
           interaction.user.id,
-          name
+          name,
+          "edit"
         )
       });
       return;
