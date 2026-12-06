@@ -20,6 +20,8 @@
   <a href="#tính-năng">Tính năng</a> ·
   <a href="#cài-đặt-và-chạy">Cài đặt</a> ·
   <a href="#các-lệnh-slash">Lệnh Slash</a> ·
+  <a href="#quản-lý-quyền-và-phản-hồi-lệnh">Quyền lệnh</a> ·
+  <a href="#màu-embed-của-yuki">Màu Embed</a> ·
   <a href="#embed-template">Embed</a> ·
   <a href="#placeholder">Placeholder</a> ·
   <a href="#cấu-trúc-mã-nguồn">Cấu trúc mã nguồn</a>
@@ -34,7 +36,8 @@
 - Tạo và quản lý các mẫu Discord Embed có thể tái sử dụng.
 - Tự động gửi lời chào khi thành viên tham gia và lời tạm biệt khi thành viên rời máy chủ.
 - Thay thế placeholder về thành viên, máy chủ và thời gian ngay khi dựng nội dung.
-- Quản lý lệnh công khai và lệnh riêng tư dành cho chủ bot.
+- Quản lý quyền sử dụng và chế độ phản hồi của từng Slash Command bằng tệp cấu hình tập trung (pr, em, pm); lệnh không khai báo mặc định công khai và phản hồi công khai.
+- Dùng một mã màu thương hiệu tập trung cho Embed hệ thống của Yuki; Embed Template do người dùng thiết kế vẫn giữ màu riêng.
 - Theo dõi một số thông tin vận hành như độ trễ, thời gian hoạt động và số tin nhắn nhận được kể từ lần khởi động hiện tại.
 
 | Thông tin | Giá trị |
@@ -68,8 +71,9 @@ Tên hiển thị và avatar thực tế của tài khoản bot được Discord
 - **Greet:** cấu hình nội dung, kênh gửi và tùy chọn gửi thêm DM cho thành viên mới.
 - **Leave:** cấu hình nội dung và kênh gửi khi thành viên rời máy chủ.
 - **Placeholder:** hỗ trợ thông tin người dùng, máy chủ, ngày giờ và Embed Template.
-- **Lệnh công khai / riêng tư:** lệnh công khai được đăng ký toàn cục; lệnh riêng tư chỉ được đăng ký trong máy chủ chính và được kiểm tra quyền khi chạy.
-- **Kiểm tra tự động:** GitHub Actions kiểm tra cú pháp JavaScript, cấu trúc lệnh và một số luồng Embed/Greet.
+- **Command Policy:** quản lý quyền sử dụng và phản hồi của từng lệnh/subcommand từ config/command-settings.txt; hỗ trợ kế thừa từ lệnh cha và ghi đè ở nhánh con.
+- **Yuki Theme:** màu Embed hệ thống được quản lý tập trung tại src/utils/theme.js.
+- **Kiểm tra tự động:** GitHub Actions kiểm tra cú pháp JavaScript, cấu trúc lệnh, Embed/Greet và Command Policy.
 - **Lưu dữ liệu riêng:** cấu hình Embed và Greet/Leave được lưu trong thư mục dữ liệu runtime, không ghi vào mã nguồn.
 
 ### Chưa được triển khai
@@ -185,7 +189,7 @@ Các script trong package.json:
 |---|---|
 | npm start | Chạy index.js và kết nối bot với Discord Gateway. |
 | npm run deploy-commands | Đăng ký lệnh Slash công khai và riêng tư qua Discord REST API. |
-| npm run check | Chạy kiểm tra cú pháp, cấu trúc lệnh và hệ thống Embed/Greet. |
+| npm run check | Chạy kiểm tra cú pháp, cấu trúc lệnh, Embed/Greet và Command Policy. |
 
 Chạy lại npm run deploy-commands sau khi thay đổi tên lệnh, mô tả, nhóm lệnh hoặc các tùy chọn Slash Command. Chỉ khởi động npm start sẽ không tự đăng ký lại cấu trúc lệnh.
 
@@ -207,75 +211,184 @@ Nếu dùng FadeHost hoặc hosting tương tự, hãy kiểm tra rằng thư m�
 
 ## Các lệnh Slash
 
-Yuki hiện có **5 lệnh công khai** và **4 lệnh riêng tư**. Dùng **`/list`** để xem danh sách trực tiếp trong Discord.
+Yuki tự lấy danh sách Slash Command từ các mô-đun trong src/commands/. **Không cần khai báo lại danh sách lệnh trong file cấu hình quyền.** File config/command-settings.txt chỉ chứa những đường dẫn cần thay đổi so với mặc định.
 
-### Lệnh công khai
+Dùng **/list** để xem các đường dẫn lệnh đang công khai; chủ bot có thể xem thêm đường dẫn riêng tư.
 
-| Lệnh | Tùy chọn | Chức năng |
-|---|---|---|
-| **`/list`** | type: command | Hiển thị danh sách lệnh công khai và riêng tư. Phần lệnh riêng tư chỉ liệt kê đầy đủ cho chủ bot. |
-| **`/list`** | type: Placeholder | Hiển thị danh sách placeholder được hỗ trợ. |
-| **`/ping`** | Không có | Kiểm tra WebSocket Ping và thời gian phản hồi API của Discord. Có thể dùng trong máy chủ và DM theo cấu hình lệnh. |
-| **`/embed create`** | name | Tạo Embed Template mới và mở trình chỉnh sửa. |
-| **`/embed list`** | Không có | Liệt kê các Embed Template của máy chủ hiện tại. |
-| **`/embed show`** | name | Xem trước một Embed Template đã lưu. |
-| **`/embed test`** | name | Gửi thử Embed vào kênh hiện tại. |
-| **`/embed edit`** | name | Mở lại trình chỉnh sửa cho Embed Template đã có. |
-| **`/embed delete`** | name | Xóa Embed Template nếu mẫu không còn được Greet hoặc Leave sử dụng. |
-| **`/embed field add`** | name, value, embed, inline tùy chọn | Thêm một trường nội dung vào Embed. |
-| **`/embed field remove`** | index, embed | Xóa trường theo số thứ tự bắt đầu từ 1. |
-| **`/embed field clear`** | embed | Xóa toàn bộ trường nội dung của Embed. |
-| **`/set greet msg`** | message, dm tùy chọn | Lưu nội dung lời chào; có thể bật gửi thêm DM cho thành viên mới. |
-| **`/set greet channel`** | channel | Chọn kênh gửi lời chào. |
-| **`/set leave msg`** | message | Lưu nội dung lời tạm biệt. |
-| **`/set leave channel`** | channel | Chọn kênh gửi lời tạm biệt. |
-| **`/test greet`** | Không có | Gửi bản thử lời chào vào kênh Greet đã cấu hình. |
-| **`/test leave`** | Không có | Gửi bản thử lời tạm biệt vào kênh Leave đã cấu hình. |
+### Danh sách lệnh hiện có
+
+| Đường dẫn | Chức năng |
+|---|---|
+| **/list type:command** | Xem danh sách lệnh công khai; chủ bot xem thêm danh sách riêng tư. |
+| **/list type:Placeholder** | Xem danh sách placeholder được hỗ trợ. |
+| **/ping** | Kiểm tra WebSocket Ping và thời gian phản hồi API. |
+| **/userinfo** | Xem thông tin tài khoản và thành viên trong server. |
+| **/serverinfo** | Xem thông tin server, kênh và bộ đếm tin nhắn kể từ lần Yuki khởi động gần nhất. |
+| **/botinfo** | Xem thông tin tài khoản bot, avatar, uptime và role trong server. |
+| **/uptime** | Xem thời gian tiến trình Yuki đã hoạt động. |
+| **/embed create, list, show, test, edit, delete** | Tạo, liệt kê, xem trước, thử, sửa và xóa Embed Template. |
+| **/embed field add, remove, clear** | Quản lý fields của Embed Template. |
+| **/set greet msg, channel** | Cấu hình nội dung và kênh Greet. |
+| **/set leave msg, channel** | Cấu hình nội dung và kênh Leave. |
+| **/test greet, leave** | Gửi bản thử Greet hoặc Leave vào kênh đã cấu hình. |
 
 Ví dụ cú pháp:
 
-<pre><code>/list type:command
+```text
+/list type:command
 /list type:Placeholder
-
 /embed create name:wlc
-/embed show name:wlc
-/embed test name:wlc
-/embed edit name:wlc
-/embed delete name:wlc
 /embed field add name:Thông_tin value:ID_user_id embed:wlc inline:true
-/embed field remove index:1 embed:wlc
-/embed field clear embed:wlc
-
 /set greet channel channel:#welcome
-/set greet msg message:Chào {user}! Chào mừng đến với {server_name}. {embed:wlc} dm:true
-
-/set leave channel channel:#goodbye
-/set leave msg message:{user} đã rời khỏi {server_name}. {embed:bye}
-
+/set greet msg message:Chào {user}! {embed:wlc} dm:true
 /test greet
-/test leave</code></pre>
+```
 
-### Lệnh riêng tư dành cho chủ bot
+Command Policy không thay thế các quyền Discord mà từng chức năng yêu cầu. Ví dụ, các thao tác quản lý Embed và cấu hình Greet/Leave vẫn yêu cầu **Manage Server / Manage Guild** hoặc chủ bot.
 
-Các lệnh sau chỉ được đăng ký trong máy chủ có ID GUILD_ID, yêu cầu người dùng trùng OWNER_ID và trả lời Ephemeral:
+## Quản lý quyền và phản hồi lệnh
 
-| Lệnh | Chức năng |
+Mọi Slash Command hiện có đều đi qua bộ quản lý chính sách tập trung. File cấu hình **không phải danh sách lệnh**: command loader vẫn nạp lệnh từ src/commands/, còn file cấu hình chỉ ghi những đường dẫn cần thay đổi so với mặc định.
+
+### File cấu hình
+
+Mở [config/command-settings.txt](config/command-settings.txt). Mặc định cho mọi lệnh/nhánh không khai báo là **công khai + Public Message**.
+
+File hiện tại giữ bốn lệnh thông tin ở chế độ riêng tư và phản hồi Ephemeral:
+
+```text
+pr~em /userinfo
+pr~em /serverinfo
+pr~em /botinfo
+pr~em /uptime
+```
+
+### Ký hiệu
+
+| Ký hiệu | Ý nghĩa | Kết quả |
+|---|---|---|
+| pr | Private | Chỉ chủ bot có ID trùng OWNER_ID được thực thi lệnh. |
+| em | Ephemeral Message | Phản hồi chỉ người gọi lệnh nhìn thấy. |
+| pm | Public Message | Phản hồi hiển thị công khai trong kênh. |
+
+Các thiết lập được nối bằng dấu ~:
+
+```text
+pr~em /userinfo
+pr~pm /botinfo
+em /ping
+pm /ping
+pr /serverinfo
+```
+
+- pr~em /userinfo: chỉ chủ bot dùng; phản hồi Ephemeral.
+- pr~pm /botinfo: chỉ chủ bot dùng; phản hồi công khai.
+- em /ping: mọi người đủ điều kiện dùng; phản hồi Ephemeral.
+- pm /ping: mọi người đủ điều kiện dùng; phản hồi công khai.
+- pr /serverinfo: chỉ chủ bot dùng; phản hồi công khai vì không khai báo em.
+
+Chỉ một trong hai em hoặc pm được xuất hiện trong cùng dòng. em~pm là cấu hình xung đột và dòng đó bị bỏ qua.
+
+### Lệnh cha và subcommand
+
+Có thể cấu hình tại lệnh cha, subcommand group hoặc subcommand. Đường dẫn phải giống đường dẫn trong Discord:
+
+```text
+pr~em /embed
+pm /embed list
+em /embed field add
+pr /set greet
+```
+
+Quy tắc: đường dẫn con được ưu tiên hơn cha; nếu con không có cấu hình thì kế thừa từ cha gần nhất. Thiết lập ở cấp con thay thế toàn bộ chính sách được kế thừa.
+
+Ví dụ:
+
+```text
+pr~em /embed
+pm /embed list
+```
+
+Kết quả: các nhánh /embed mặc định chỉ chủ bot dùng và phản hồi Ephemeral; riêng /embed list mở công khai và phản hồi Public.
+
+Một dòng chỉ có đường dẫn, không có ký hiệu, là cách đặt lại đường dẫn đó về công khai + Public Message:
+
+```text
+pr~em /embed
+/embed list
+```
+
+Trong ví dụ này, /embed list được đặt lại về công khai + Public Message; các nhánh khác tiếp tục kế thừa pr~em.
+
+### Giới hạn hiển thị của Discord
+
+Discord quản lý quyền mặc định ở cấp Application Command cha, không hỗ trợ ẩn riêng từng subcommand khỏi danh sách chọn lệnh. Vì vậy:
+- Nếu mọi nhánh của một lệnh đều riêng tư, Yuki có thể đăng ký lệnh đó trong GUILD_ID với quyền mặc định hạn chế.
+- Nếu cùng một lệnh cha có cả nhánh công khai và riêng tư, lệnh cha phải được đăng ký ở phạm vi công khai; Yuki tự kiểm tra và từ chối nhánh riêng tư khi thực thi.
+- Người dùng có thể vẫn nhìn thấy tên subcommand riêng tư, nhưng không thể thực thi thành công nếu không phải chủ bot.
+- Người có Administrator có thể vẫn nhìn thấy lệnh bị hạn chế theo cơ chế Discord; Yuki vẫn kiểm tra OWNER_ID nên Administrator không phải chủ bot cũng không được dùng lệnh pr.
+
+### Phạm vi EM/PM
+
+EM/PM điều khiển phản hồi Interaction của Slash Command, gồm reply, deferReply và followUp. Phản hồi được deferReply giữ nguyên chế độ khi cập nhật bằng editReply.
+
+Button và Modal của Embed Editor được mở từ /embed create hoặc /embed edit sẽ kế thừa chính sách của lệnh nguồn.
+
+EM/PM **không** thay đổi:
+- Placeholder như {user}, {server_name}, {embed:name}, {dm} và các biến {} khác.
+- Tin nhắn Greet/Leave tự động, DM tự động và tin nhắn log.
+- Tin nhắn bot gửi trực tiếp bằng channel.send(). Ví dụ, Embed thử của /embed test vẫn được gửi vào kênh; chỉ tin nhắn xác nhận của Interaction chịu EM/PM.
+
+Thông báo từ chối quyền và lỗi thực thi luôn Ephemeral.
+
+### Xử lý cấu hình sai
+
+Yuki kiểm tra cấu hình khi khởi động và ghi cảnh báo vào log:
+
+| Trường hợp | Cách xử lý |
 |---|---|
-| **`/botinfo`** | Xem tên, username, ID, avatar, ngày tạo tài khoản, uptime và các role của bot trong máy chủ chính. Không hiển thị banner bot. |
-| **`/serverinfo`** | Xem ngày tạo máy chủ, số thành viên, số kênh văn bản, số tin nhắn đã đếm kể từ lần bot khởi động gần nhất; hiển thị icon/banner máy chủ nếu có. |
-| **`/userinfo`** | Xem thông tin tài khoản, avatar, ngày tạo, ngày tham gia và role của một thành viên. Bỏ trống tùy chọn user để xem chính mình. |
-| **`/uptime`** | Xem thời gian tiến trình Yuki đã hoạt động và thời điểm khởi động. |
+| Không khai báo lệnh | Dùng mặc định công khai + Public Message hoặc kế thừa từ cha. |
+| Sai tên lệnh/đường dẫn | Bỏ qua dòng; nếu có cấu hình cha hợp lệ thì tiếp tục kế thừa. |
+| Sai ký hiệu | Bỏ qua dòng; ghi cảnh báo. |
+| Có cả em và pm | Bỏ qua dòng do xung đột. |
+| Trùng đường dẫn, cùng thiết lập | Giữ dòng đầu tiên và cảnh báo dòng trùng. |
+| Trùng đường dẫn, thiết lập mâu thuẫn | Bỏ tất cả khai báo trực tiếp của đường dẫn đó; dùng cấu hình cha gần nhất hoặc mặc định. |
+| File cấu hình không tồn tại/không đọc được | Ghi cảnh báo và dùng mặc định công khai + Public Message. |
 
-### Quyền sử dụng và chế độ hiển thị phản hồi
+Dòng comment bắt đầu bằng # được bỏ qua; dòng trống có thể dùng để chia phần.
 
-- **Public command** nghĩa là lệnh được đăng ký toàn cục và có thể dùng trong các máy chủ đã cài Yuki. Nó không có nghĩa mọi phản hồi của lệnh đều công khai.
-- **Private command** chỉ đăng ký tại GUILD_ID, đặt quyền mặc định để ẩn với thành viên thông thường và vẫn kiểm tra OWNER_ID lúc thực thi.
-- Các thao tác quản lý Embed và cấu hình Greet/Leave yêu cầu quyền **Manage Server / Manage Guild** hoặc là chủ bot.
-- Phản hồi của **`/list`**, toàn bộ /set greet/leave và **`/test greet`**/leave hiện là **công khai**.
-- **`/embed create`** và **`/embed edit`** đăng trình chỉnh sửa công khai. **`/embed test`** gửi Embed thử công khai vào kênh, còn thông báo xác nhận là riêng tư.
-- Các phản hồi quản lý Embed khác như list/show/delete/field thường là Ephemeral. Lệnh riêng tư luôn được bộ xử lý ép phản hồi Ephemeral.
+### Áp dụng thay đổi
+
+Sau khi sửa config/command-settings.txt:
+1. Khởi động lại tiến trình Yuki để nạp chính sách mới.
+2. Chạy npm run deploy-commands để đồng bộ việc đăng ký lệnh với Discord.
+3. Kiểm tra log [CommandPolicy] và [Deploy].
+
+Trên hosting có thể dùng chuỗi chạy hiện tại:
+
+```text
+npm run deploy-commands && npm start
+```
+
+Nếu chỉ đổi EM/PM, Discord không cần đổi cấu trúc Slash Command, nhưng Yuki vẫn phải khởi động lại để nạp cấu hình. Nên chạy lại deploy theo quy trình thống nhất để đồng bộ cả quyền đăng ký.
 
 ## Embed Template
+
+### Màu Embed của Yuki
+
+Màu thương hiệu của Embed hệ thống được quản lý tại [src/utils/theme.js](src/utils/theme.js).
+
+```js
+const YUKI_EMBED_COLOR = 0x3498DB;
+```
+
+Muốn đổi màu, sửa giá trị 0x3498DB trong file này. Màu hiện tại là **#3498DB (Yuki Blue)**.
+
+- Embed hệ thống như /list, /ping, /userinfo, /serverinfo, /botinfo, /uptime và danh sách mẫu Embed dùng màu theme.
+- Embed Template mới lấy màu theme làm màu khởi tạo.
+- Màu của Embed Template đã lưu do người dùng tự chỉnh sửa vẫn được giữ nguyên; đổi theme không ghi đè các mẫu cũ.
+
+
 
 Embed Template là mẫu Embed lưu theo từng máy chủ và có thể dùng lại trong Greet/Leave.
 
@@ -437,9 +550,11 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 │   └── workflows/
 │       └── ci.yml
 ├── config/
+│   └── command-settings.txt
 ├── scripts/
 │   ├── check.js
 │   ├── check-commands.js
+│   ├── check-command-policy.js
 │   └── check-embed-system.js
 ├── src/
 │   ├── commands/
@@ -469,6 +584,8 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 │   │   └── registerEvents.js
 │   └── utils/
 │       ├── accessControl.js
+│       ├── commandPolicy.js
+│       ├── theme.js
 │       ├── embedEditorUi.js
 │       ├── embedRenderer.js
 │       ├── embedStore.js
@@ -488,7 +605,7 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 | Tệp | Chức năng |
 |---|---|
 | index.js | Điểm khởi chạy: nạp biến môi trường, tạo Discord Client, khai báo Gateway Intents, tải lệnh/thành phần/sự kiện và đăng nhập bot. |
-| deploy-commands.js | Đăng ký Slash Commands lên Discord REST API; tách lệnh công khai toàn cục và lệnh riêng tư theo GUILD_ID; cấu hình ngữ cảnh cài đặt. |
+| deploy-commands.js | Đọc Command Policy và đăng ký lệnh toàn cục hoặc trong GUILD_ID tùy theo phạm vi riêng tư của các nhánh lệnh; cấu hình ngữ cảnh cài đặt. |
 | package.json | Khai báo dependencies, phiên bản Node.js yêu cầu và các script npm. |
 | .env.example | Mẫu các biến môi trường cần thiết; không chứa token thật. |
 | .gitignore | Bỏ qua node_modules, .env, log npm và tệp hệ điều hành. |
@@ -520,7 +637,7 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 |---|---|
 | guildMemberAdd.js | Xử lý thành viên mới: dựng nội dung Greet, gửi vào kênh và gửi DM nếu được bật. |
 | guildMemberRemove.js | Xử lý thành viên rời: dựng nội dung Leave và gửi vào kênh đã cấu hình. |
-| interactionCreate.js | Điều phối Slash Command, button, select menu và modal; gọi bộ kiểm tra quyền; ép phản hồi lệnh riêng tư thành Ephemeral. |
+| interactionCreate.js | Điều phối Slash Command, button, select menu và modal; áp dụng Command Policy cho quyền sử dụng và chế độ phản hồi. |
 | messageCreate.js | Đếm tin nhắn thành viên theo từng kênh kể từ lần bot khởi động; bỏ qua bot và tin nhắn hệ thống. |
 | ready.js | Ghi log khi bot đăng nhập thành công và số máy chủ đang kết nối. |
 
@@ -537,6 +654,8 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 | Tệp | Chức năng |
 |---|---|
 | accessControl.js | Kiểm tra chủ bot, máy chủ chính, quyền riêng tư và điều kiện dùng lệnh. |
+| commandPolicy.js | Đọc command-settings.txt, kiểm tra đường dẫn lệnh và giải quyết quyền/kiểu phản hồi theo quy tắc kế thừa. |
+| theme.js | Chứa màu Embed thương hiệu dùng chung của Yuki. |
 | embedEditorUi.js | Tạo bốn nút chỉnh sửa Embed và giữ nội dung hướng dẫn ban đầu khi cập nhật trạng thái lưu. |
 | embedRenderer.js | Thay placeholder, kiểm tra URL, dựng Embed, xác thực tham chiếu và tạo payload Greet/Leave. |
 | embedStore.js | Đọc/ghi, tạo, cập nhật, liệt kê, xóa Embed Template và quản lý fields trong JSON. |
@@ -548,7 +667,8 @@ Thư mục được tạo tự động khi ghi dữ liệu. Khi cập nhật, Yu
 | Tệp | Chức năng |
 |---|---|
 | scripts/check.js | Chạy Node.js syntax check trên các tệp JavaScript trong dự án. |
-| scripts/check-commands.js | Kiểm tra lệnh trùng tên, visibility, quyền owner, kiểu cấu hình, thứ tự option bắt buộc và cấu trúc Choice của **`/list`**. |
+| scripts/check-commands.js | Kiểm tra lệnh trùng tên, kiểu cấu hình, thứ tự option bắt buộc và cấu trúc Choice của **`/list`**. |
+| scripts/check-command-policy.js | Kiểm tra mặc định, kế thừa, ghi đè subcommand, cấu hình sai và trường hợp thiếu file Command Policy. |
 | scripts/check-embed-system.js | Kiểm tra lưu trữ Embed, fields, placeholder, timestamp, URL, Embed Editor và luồng Greet. |
 | .github/workflows/ci.yml | Tự chạy npm install và npm run check khi push lên main hoặc tạo Pull Request vào main. |
 
